@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Message } from '@/lib/types';
@@ -9,11 +10,16 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Send, User, Bot } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export default function ChatWindow() {
+interface ChatWindowProps {
+  initialPatientContext?: string;
+}
+
+export default function ChatWindow({ initialPatientContext }: ChatWindowProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [contextSent, setContextSent] = useState(false);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -22,6 +28,14 @@ export default function ChatWindow() {
   };
 
   useEffect(scrollToBottom, [messages]);
+  
+  useEffect(() => {
+    if (initialPatientContext && messages.length === 0) {
+      // Optional: Display the collected vitals as an initial system message or AI message
+      // For now, it's just passed to the first user message's API call
+      console.log("Initial patient context for chat:", initialPatientContext);
+    }
+  }, [initialPatientContext, messages.length]);
 
   const handleSend = async () => {
     if (input.trim() === '') return;
@@ -39,10 +53,19 @@ export default function ChatWindow() {
     setIsLoading(true);
 
     try {
+      const payload: { message: string; patientContext?: string } = {
+        message: currentInput,
+      };
+
+      if (initialPatientContext && !contextSent) {
+        payload.patientContext = initialPatientContext;
+        setContextSent(true); // Ensure context is sent only once
+      }
+      
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: currentInput }), // Use currentInput
+        body: JSON.stringify(payload), 
       });
 
       if (!res.ok) {
