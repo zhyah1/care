@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star } from "lucide-react"; // Users for General Practice
+import { Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear } from "lucide-react"; // Added HelpingHand, CircleHelp, Ear
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
 
@@ -30,7 +30,10 @@ const specialists: Specialist[] = [
   { name: "Orthopedics", icon: Bone },
   { name: "Pediatrics", icon: Baby },
   { name: "General Practice", icon: Stethoscope },
-  { name: "Dermatology", icon: Users }, // Using Users as a placeholder, consider a more specific icon if available
+  { name: "Dermatology", icon: Users }, 
+  { name: "Gynecology & Obstetrics", icon: HelpingHand },
+  { name: "Gastroenterology", icon: CircleHelp },
+  { name: "ENT", icon: Ear },
 ];
 
 const allDoctors: DoctorProfile[] = [
@@ -42,6 +45,12 @@ const allDoctors: DoctorProfile[] = [
   { id: "6", name: "Dr. John Davis", specialty: "Dermatology", location: "SkinFirst Clinic, 6km away", rating: 4.4, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
   { id: "7", name: "Dr. Anya Sharma", specialty: "Cardiology", location: "City General Hospital - Cardiac Unit, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
   { id: "8", name: "Dr. Michael Brown", specialty: "General Practice", location: "Downtown Medical, 2.5km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
+  { id: "9", name: "Dr. Jessica Chen", specialty: "Gynecology & Obstetrics", location: "Women's Wellness Center, 4.2km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Thu" },
+  { id: "10", name: "Dr. Laura Wilson", specialty: "Gynecology & Obstetrics", location: "Family Birth Place, 6.8km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
+  { id: "11", name: "Dr. David Kim", specialty: "Gastroenterology", location: "Digestive Health Institute, 3.5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
+  { id: "12", name: "Dr. Robert Harris", specialty: "Gastroenterology", location: "City General - GI Unit, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
+  { id: "13", name: "Dr. Linda Martinez", specialty: "ENT", location: "Sound & Sinus Clinic, 5.1km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Fri" },
+  { id: "14", name: "Dr. James Rodriguez", specialty: "ENT", location: "Head & Neck Associates, 2.9km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
 ];
 
 export default function FindADoctorPage() {
@@ -100,12 +109,12 @@ export default function FindADoctorPage() {
           <CardTitle>Choose a Specialty</CardTitle>
           <CardDescription>Click on a specialty to quickly find doctors in that field.</CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"> {/* Adjusted grid for more items */}
           {specialists.map((specialist) => (
             <Button 
               key={specialist.name} 
               variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 text-center hover:bg-accent/10"
+              className="h-auto py-4 flex flex-col items-center gap-2 text-center hover:bg-accent/10 whitespace-normal" // Added whitespace-normal
               onClick={() => handleSpecialtySelect(specialist.name)}
             >
               <specialist.icon className="h-10 w-10 text-primary mb-1" />
