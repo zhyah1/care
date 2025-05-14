@@ -1,33 +1,74 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot, Rocket } from 'lucide-react';
 
-export default function Home() {
+const features = [
+  { name: 'Preconsultation', href: '/preconsultation', icon: Stethoscope, description: 'Prepare for your doctor visit.' },
+  { name: 'Find a Doctor', href: '/find-a-doctor', icon: MonitorPlay, description: 'Locate specialists near you.' },
+  { name: 'Symptom Check', href: '/symptom-check', icon: Thermometer, description: 'Understand your symptoms.' },
+  { name: 'Well Being', href: '/well-being', icon: Leaf, description: 'Track your wellness goals.' },
+  { name: 'Check a Report', href: '/check-a-report', icon: ClipboardCheck, description: 'Access your medical reports.' },
+  { name: 'Report Analysis', href: '/report-analysis', icon: Brain, description: 'Get AI insights on reports.' },
+  { name: 'Fitness Insights', href: '/fitness-insights', icon: Dumbbell, description: 'Analyze your fitness data.' },
+  { name: 'AI Check', href: '/ai-check', icon: Bot, description: 'Get quick AI health checks.' },
+];
+
+export default function LandingPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-theme(spacing.14)-theme(spacing.12))] py-10"> {/* Adjust height considering header/padding */}
-      <Card className="w-full max-w-2xl shadow-xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-4xl font-bold tracking-tight text-primary">Welcome to HealthWise AI</CardTitle>
-          <CardDescription className="text-xl text-muted-foreground pt-2">
-            Your intelligent partner for proactive health management.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center space-y-6 p-8">
-          <p className="text-center text-foreground/80">
-            Navigate to your dashboard to view insights, manage your profile, or chat with our AI assistant.
+    <div className="flex flex-col bg-background text-foreground">
+      {/* Hero Section */}
+      <section className="py-16 md:py-24 bg-gradient-to-br from-primary/10 via-background to-background">
+        <div className="container mx-auto px-4 text-center">
+          <Rocket className="h-16 w-16 text-primary mx-auto mb-6" />
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-6">
+            Welcome to HealthWise AI
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
+            Reimagining Healthcare with AI-Powered Virtual Consultations and Intelligent Health Management.
           </p>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-md">
+          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg">
             <Link href="/dashboard">
-              Go to Dashboard <ArrowRight className="ml-2 h-5 w-5" />
+              Explore Dashboard <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
-          <div className="text-sm text-muted-foreground">
-            <p>For demonstration purposes, authentication is assumed.</p>
-            <p>Explore features like Dashboard, Patient Profile, and AI Doctor Chat.</p>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-16 md:py-20">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-center text-foreground mb-12">
+            Our Core Features
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {features.map((feature) => (
+              <Link href={feature.href} key={feature.name} passHref legacyBehavior>
+                <a className="block group">
+                  <Card className="h-full hover:shadow-xl transition-shadow duration-300 ease-in-out hover:border-primary/50">
+                    <CardHeader className="items-center text-center">
+                      <feature.icon className="h-12 w-12 text-primary mb-4 transition-transform duration-300 group-hover:scale-110" />
+                      <CardTitle className="text-xl text-foreground group-hover:text-primary">{feature.name}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <p className="text-muted-foreground text-sm">{feature.description}</p>
+                    </CardContent>
+                  </Card>
+                </a>
+              </Link>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
+
+      {/* Footer Section */}
+      <footer className="py-8 border-t border-border">
+        <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
+          <p>&copy; {new Date().getFullYear()} HealthWise AI. All rights reserved.</p>
+          <p className="mt-1">Empowering Patients with Intelligent Health Management.</p>
+        </div>
+      </footer>
     </div>
   );
 }
