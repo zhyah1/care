@@ -363,15 +363,15 @@ export default function PreconsultationPage() {
 
   const renderSkinCategorySelection = () => (
     <Card className="w-full max-w-lg mx-auto shadow-lg">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+      <CardHeader className="text-center">
+        <CardTitle className="flex items-center justify-center gap-2">
           <Sparkles className="h-6 w-6 text-primary" /> Skin Consultation: Category
         </CardTitle>
         <CardDescription>Which area are you concerned about?</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {SKIN_CONSULT_CATEGORIES.map(cat => (
-          <Button key={cat.id} onClick={() => handleSelectSkinMainCategory(cat)} variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-base">
+          <Button key={cat.id} onClick={() => handleSelectSkinMainCategory(cat)} variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-base text-center">
             {cat.icon && <cat.icon className="h-8 w-8 text-primary" />}
             {cat.label}
           </Button>
@@ -388,15 +388,15 @@ export default function PreconsultationPage() {
     const subCategories = SKIN_CONSULT_SUB_CATEGORIES[selectedSkinMainCategory.id] || [];
     return (
       <Card className="w-full max-w-lg mx-auto shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="text-center">
+          <CardTitle className="flex items-center justify-center gap-2">
             <Sparkles className="h-6 w-6 text-primary" /> {selectedSkinMainCategory.label}: Specific Area
           </CardTitle>
           <CardDescription>Please select the specific area of concern.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {subCategories.map(subCat => (
-            <Button key={subCat.id} onClick={() => handleSelectSkinArea(subCat)} variant="outline" className="h-auto py-3 text-sm">
+            <Button key={subCat.id} onClick={() => handleSelectSkinArea(subCat)} variant="outline" className="h-auto py-3 text-sm text-center">
               {subCat.label}
             </Button>
           ))}
