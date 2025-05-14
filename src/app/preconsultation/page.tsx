@@ -323,21 +323,39 @@ export default function PreconsultationPage() {
 
   const renderConsultationTypeSelection = () => (
     <Card className="w-full max-w-md mx-auto shadow-xl">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-2xl">
+      <CardHeader className="text-center">
+        <CardTitle className="flex items-center justify-center gap-2 text-2xl">
           <Stethoscope className="h-7 w-7 text-primary" />
           Preconsultation Options
         </CardTitle>
         <CardDescription>Please choose the type of preconsultation you need.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Button onClick={() => handleSelectConsultationType('general')} className="w-full h-auto py-4 text-lg" variant="outline">
-          <BriefcaseMedical className="mr-3 h-6 w-6" /> General Consultation
-          <p className="text-xs font-normal normal-case block w-full text-muted-foreground mt-1">For vital signs check-up and general health questions.</p>
+        <Button 
+          onClick={() => handleSelectConsultationType('general')} 
+          className="w-full h-auto py-4 text-lg flex flex-col items-center text-center" 
+          variant="outline"
+        >
+          <div className="flex items-center">
+            <BriefcaseMedical className="mr-3 h-6 w-6" />
+            <span>General Consultation</span>
+          </div>
+          <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-4 max-w-xs">
+            For vital signs check-up and general health questions.
+          </p>
         </Button>
-        <Button onClick={() => handleSelectConsultationType('skin')} className="w-full h-auto py-4 text-lg" variant="outline">
-          <Sparkles className="mr-3 h-6 w-6" /> Skin Condition Consultation
-           <p className="text-xs font-normal normal-case block w-full text-muted-foreground mt-1">For skin, hair, or nail related concerns.</p>
+        <Button 
+          onClick={() => handleSelectConsultationType('skin')} 
+          className="w-full h-auto py-4 text-lg flex flex-col items-center text-center" 
+          variant="outline"
+        >
+           <div className="flex items-center">
+            <Sparkles className="mr-3 h-6 w-6" /> 
+            <span>Skin Condition Consultation</span>
+           </div>
+           <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-4 max-w-xs">
+             For skin, hair, or nail related concerns.
+           </p>
         </Button>
       </CardContent>
     </Card>
