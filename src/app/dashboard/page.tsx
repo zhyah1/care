@@ -1,14 +1,8 @@
+
 import HealthSummaryCard from '@/components/HealthSummaryCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, CalendarDays, Pill, TestTube2, TrendingUp, Lightbulb } from 'lucide-react';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-} from "@/components/ui/chart"
-import { Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Line, LineChart } from "recharts"
+import { CalendarDays, Pill, TestTube2, TrendingUp, Lightbulb } from 'lucide-react';
+import HealthTrendsChart from '@/components/HealthTrendsChart'; // Added import for the new client component
 
 // Example function to fetch data (replace with actual API call)
 async function getDashboardData() {
@@ -31,12 +25,6 @@ async function getDashboardData() {
     ],
   };
 }
-
-const chartConfig = {
-  steps: { label: "Steps", color: "hsl(var(--primary))" },
-  sleep: { label: "Sleep (hrs)", color: "hsl(var(--accent))" },
-} satisfies import("@/components/ui/chart").ChartConfig;
-
 
 export default async function DashboardPage() {
   const data = await getDashboardData();
@@ -76,20 +64,7 @@ export default async function DashboardPage() {
             <CardDescription>Monthly average steps and sleep duration.</CardDescription>
           </CardHeader>
           <CardContent className="h-[350px] p-6">
-            <ChartContainer config={chartConfig} className="w-full h-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data.healthTrends} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" stroke="hsl(var(--foreground))" />
-                  <YAxis yAxisId="left" stroke="hsl(var(--primary))" />
-                  <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--accent))" />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Line yAxisId="left" type="monotone" dataKey="steps" stroke="var(--color-steps)" strokeWidth={2} dot={true} />
-                  <Line yAxisId="right" type="monotone" dataKey="sleep" stroke="var(--color-sleep)" strokeWidth={2} dot={true} />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+            <HealthTrendsChart data={data.healthTrends} />
           </CardContent>
         </Card>
 
