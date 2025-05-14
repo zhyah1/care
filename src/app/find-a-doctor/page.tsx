@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { 
   Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear,
-  ShieldAlert, Scissors, Droplet, ShieldCheck, Virus, Filter, Ribbon, Eye, Recycle, Wand2,
-  Footprints, Lung, BrainCog, UsersRound, Hand, Sparkles, Activity // Added Sparkles & Activity for Dermatologist & Endocrinologist
+  ShieldAlert, Scissors, Droplet, ShieldCheck, Bug, Filter, Ribbon, Eye, Recycle, Wand2,
+  Footprints, Wind, BrainCog, UsersRound, Hand, Sparkles, Activity 
 } from "lucide-react";
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
@@ -40,7 +40,7 @@ const specialists: Specialist[] = [
   { name: "Gynecologist", description: "Women’s reproductive health", icon: HelpingHand },
   { name: "Hematologist", description: "Blood disorders", icon: Droplet },
   { name: "Immunologist", description: "Immune system conditions", icon: ShieldCheck },
-  { name: "Infectious Disease Specialist", description: "Infections and pathogen-based diseases", icon: Virus },
+  { name: "Infectious Disease Specialist", description: "Infections and pathogen-based diseases", icon: Bug },
   { name: "Nephrologist", description: "Kidney health", icon: Filter },
   { name: "Neurologist", description: "Brain and nervous system", icon: Brain },
   { name: "Obstetrician", description: "Pregnancy and childbirth", icon: Baby }, // Can be combined with GYN or separate
@@ -52,12 +52,12 @@ const specialists: Specialist[] = [
   { name: "Physical Medicine & Rehab", description: "Functional restoration", icon: Recycle },
   { name: "Plastic Surgeon", description: "Cosmetic and reconstructive surgery", icon: Wand2 },
   { name: "Podiatrist", description: "Foot and ankle health", icon: Footprints },
-  { name: "Pulmonologist", description: "Lung and respiratory", icon: Lung },
+  { name: "Pulmonologist", description: "Lung and respiratory", icon: Wind },
   { name: "Psychiatrist", description: "Mental health", icon: BrainCog },
   { name: "Reproductive Medicine", description: "Fertility and reproductive care", icon: UsersRound },
   { name: "Rheumatologist", description: "Autoimmune and joint disorders", icon: Hand },
   { name: "Urologist", description: "Urinary and male reproductive system", icon: Droplet },
-  { name: "General Practice", description: "General health and wellness", icon: Stethoscope }, // Kept from original for broad coverage
+  { name: "General Practice", description: "General health and wellness", icon: Stethoscope }, 
 ];
 
 
@@ -237,3 +237,7 @@ export default function FindADoctorPage() {
     </div>
   );
 }
+
+    
+
+    
