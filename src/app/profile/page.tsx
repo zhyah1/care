@@ -11,12 +11,8 @@ import {
   Pill, 
   Syringe, 
   ClipboardList, 
-  Dumbbell, 
-  BedDouble, 
-  Apple, 
-  Cigarette, 
-  Wine, 
-  Network 
+  Network,
+  ChevronRight
 } from 'lucide-react';
 
 // Mock data for demonstration
@@ -33,6 +29,13 @@ const healthRecordSections = [
   { name: 'Medications', href: '/profile/medications', icon: Pill, description: 'List of prescribed medications' },
   { name: 'Vaccinations', href: '/profile/vaccinations', icon: Syringe, description: 'View vaccination history' },
 ];
+
+const healthHabitsSections = [
+  { name: 'Lifestyle Habits', href: '/profile/lifestyle-habits', icon: ClipboardList, description: 'Manage tobacco, alcohol, and drug usage information.' },
+  { name: 'Fitness Habits', href: '/profile/fitness-habits', icon: Activity, description: 'Track exercise, sleep, and nutrition details.' },
+  { name: 'Family History', href: '/profile/family-history', icon: Network, description: 'Record family medical history and hereditary conditions.' },
+];
+
 
 export default function ProfilePage() {
   return (
@@ -66,8 +69,8 @@ export default function ProfilePage() {
             </CardTitle>
             <CardDescription>Access and manage your detailed health information.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Part 1: Links to sub-pages */}
+          <CardContent className="space-y-4">
+            {/* Part 1: Links to medical sub-pages */}
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-2">Medical Information</h3>
               <ul className="space-y-3">
@@ -82,7 +85,7 @@ export default function ProfilePage() {
                             <p className="text-sm text-muted-foreground group-hover:text-accent-foreground/80">{section.description}</p>
                           </div>
                         </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-muted-foreground group-hover:text-accent-foreground/80"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-accent-foreground/80"/>
                       </a>
                     </Link>
                   </li>
@@ -90,121 +93,29 @@ export default function ProfilePage() {
               </ul>
             </div>
             
-            <Separator className="my-6" />
+            <Separator className="my-4" />
 
-            {/* Part 2: Health Habits: Lifestyle */}
+            {/* Part 2: Health Habits & Family History Links */}
             <div>
-              <h3 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                <ClipboardList className="h-6 w-6 text-primary" />
-                Health Habits: Lifestyle
-              </h3>
-              <div className="space-y-4 pl-2">
-                <div>
-                  <h4 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                    <Cigarette className="h-5 w-5 text-muted-foreground" />
-                    Tobacco
-                  </h4>
-                  <p className="text-sm text-muted-foreground">
-                    Includes cigarettes, vaping, and chewing. 
-                    <span className="block mt-1 italic">Status: Not Recorded</span>
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                    <Wine className="h-5 w-5 text-muted-foreground" />
-                    Alcohol/Drug Usage
-                  </h4>
-                  <p className="text-sm text-muted-foreground">
-                    Details about alcohol or recreational drug use.
-                    <span className="block mt-1 italic">Status: Not Recorded</span>
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" className="mt-2">
-                  Update Lifestyle Habits
-                </Button>
-              </div>
-            </div>
-            
-            <Separator className="my-6" />
-
-            {/* Part 3: Health Habits: Fitness */}
-            <div>
-              <h3 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                <Activity className="h-6 w-6 text-primary" />
-                Health Habits: Fitness
-              </h3>
-              <div className="space-y-4 pl-2">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                      <Dumbbell className="h-5 w-5 text-muted-foreground" />
-                      Exercise
-                    </h4>
-                    <p className="text-sm text-muted-foreground italic">Not Recorded</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                      <BedDouble className="h-5 w-5 text-muted-foreground" />
-                      Sleep
-                    </h4>
-                    <p className="text-sm text-muted-foreground italic">Not Recorded</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                      <Apple className="h-5 w-5 text-muted-foreground" />
-                      Nutrition
-                    </h4>
-                    <p className="text-sm text-muted-foreground italic">Not Recorded</p>
-                  </div>
-                </div>
-                <Button variant="outline" size="sm" className="mt-4">
-                  Update Fitness Habits
-                </Button>
-              </div>
-            </div>
-
-            <Separator className="my-6" />
-
-            {/* Part 4: Family History */}
-            <div>
-              <h3 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                <Network className="h-6 w-6 text-primary" />
-                Family History
-              </h3>
-              <div className="space-y-6 pl-2">
-                <p className="text-sm text-muted-foreground">
-                  Family History is the most effective way to understand your health potential starting point. No pressure. Answer what you can - or what you want to.
-                </p>
-                <div>
-                  <p className="font-medium text-foreground mb-2">Is your father living?</p>
-                  <div className="flex space-x-2">
-                    <Button variant="outline" size="sm">Yes</Button>
-                    <Button variant="outline" size="sm">No</Button>
-                    <Button variant="outline" size="sm">Unsure</Button>
-                  </div>
-                </div>
-                <div>
-                  <p className="font-medium text-foreground mb-2">Is your mother living?</p>
-                  <div className="flex space-x-2">
-                    <Button variant="outline" size="sm">Yes</Button>
-                    <Button variant="outline" size="sm">No</Button>
-                    <Button variant="outline" size="sm">Unsure</Button>
-                  </div>
-                </div>
-                <div>
-                  <p className="font-medium text-foreground mb-2 leading-relaxed">
-                    Has anyone in your immediate or extended family (parents, grandparents, siblings, aunts, or uncles) been diagnosed with a neurodegenerative disorder such as Alzheimer’s, Lewy Body Dementia, Parkinson's Disease, Frontotemporal Dementia, or ALS?
-                  </p>
-                  <div className="flex space-x-2">
-                    <Button variant="outline" size="sm">Yes</Button>
-                    <Button variant="outline" size="sm">No</Button>
-                    <Button variant="outline" size="sm">Unsure</Button>
-                  </div>
-                </div>
-                <Button variant="outline" size="sm" className="mt-2">
-                  Update Family History
-                </Button>
-              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Additional Health Information</h3>
+               <ul className="space-y-3">
+                {healthHabitsSections.map((section) => (
+                  <li key={section.name}>
+                    <Link href={section.href} passHref legacyBehavior>
+                      <a className="flex items-center justify-between p-3 rounded-md hover:bg-accent/10 transition-colors group border">
+                        <div className="flex items-center gap-3">
+                          <section.icon className="h-5 w-5 text-accent group-hover:text-accent-foreground" />
+                          <div>
+                            <span className="font-medium text-foreground group-hover:text-accent-foreground">{section.name}</span>
+                            <p className="text-sm text-muted-foreground group-hover:text-accent-foreground/80">{section.description}</p>
+                          </div>
+                        </div>
+                         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-accent-foreground/80"/>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </CardContent>
         </Card>
