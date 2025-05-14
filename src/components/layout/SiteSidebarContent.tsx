@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { 
-  LayoutDashboard, UserCircle, MessageSquare, Settings, LogOut, HeartPulse,
+  LayoutDashboard, UserCircle, Settings, LogOut, HeartPulse,
   Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,8 @@ import { cn } from '@/lib/utils';
 const mainNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/profile', label: 'Patient Profile', icon: UserCircle },
-  { href: '/chat', label: 'AI Doctor Chat', icon: MessageSquare },
+  // AI Doctor Chat is now part of Preconsultation
+  // { href: '/chat', label: 'AI Doctor Chat', icon: MessageSquare }, 
 ];
 
 const featureNavItems = [
@@ -31,7 +32,7 @@ const featureNavItems = [
 export default function SiteSidebarContent() {
   const pathname = usePathname();
 
-  const renderNavItems = (items: typeof mainNavItems) => {
+  const renderNavItems = (items: {href: string; label: string; icon: React.ElementType}[]) => {
     return items.map((item) => (
       <SidebarMenuItem key={item.href}>
         <Link href={item.href} legacyBehavior passHref>
@@ -57,7 +58,7 @@ export default function SiteSidebarContent() {
   return (
     <>
       <SidebarHeader className="p-4">
-        <Link href="/" className="flex items-center gap-2"> {/* Changed link to root for landing page access */}
+        <Link href="/" className="flex items-center gap-2">
           <HeartPulse className="h-8 w-8 text-primary" />
           <h1 className="text-xl font-semibold text-sidebar-foreground">HealthWise AI</h1>
         </Link>
