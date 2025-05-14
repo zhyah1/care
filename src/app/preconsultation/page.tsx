@@ -79,7 +79,7 @@ const PainLevelStepComponent: React.FC<PainStepProps> = ({ onNext, onSkip, setPa
 };
 
 const GeneralPainLocationStepComponent: React.FC<GeneralPainLocationStepProps> = ({ onNext, onSkip, setGeneralPainLocation }) => {
-  return ( <div className="space-y-4"> <div className="my-4 flex justify-center"> <Image src="https://placehold.co/200x400.png" alt="Human body diagram" width={200} height={400} data-ai-hint="human body diagram" className="rounded-md shadow-md" /> </div> <p className="text-sm text-center text-muted-foreground mb-4">Select the general area of your pain. You can specify more details next.</p> <div className="grid grid-cols-2 gap-3"> {GENERAL_PAIN_AREAS.map(area => ( <Button key={area.id} onClick={() => setGeneralPainLocation(area.id, area.label)} variant="outline" className="w-full justify-center text-center h-auto py-3 text-sm md:text-base" > {area.label} </Button> ))} </div> {onSkip && <Button onClick={onSkip} variant="ghost" className="w-full mt-4">Skip General Location</Button>} </div> );
+  return ( <div className="space-y-4"> <div className="my-4 flex justify-center"> <Image src="https://placehold.co/200x400.png" alt="Human body diagram" width={200} height={400} data-ai-hint="human body diagram" className="rounded-md shadow-md" /> </div> <p className="text-sm text-center text-muted-foreground mb-4">Select the general area of your pain. You can specify more details next.</p> <div className="grid grid-cols-2 gap-3"> {GENERAL_PAIN_AREAS.map(area => ( <Button key={area.id} onClick={() => setGeneralPainLocation(area.id, area.label)} variant="outline" className="w-full justify-center text-center h-auto py-3 text-sm md:text-base whitespace-normal" > {area.label} </Button> ))} </div> {onSkip && <Button onClick={onSkip} variant="ghost" className="w-full mt-4">Skip General Location</Button>} </div> );
 };
 
 const SpecificPainLocationStepComponent: React.FC<SpecificPainLocationStepProps> = ({ onNext, onSkip, generalLocationId, setSpecificPainLocation }) => {
@@ -88,7 +88,7 @@ const SpecificPainLocationStepComponent: React.FC<SpecificPainLocationStepProps>
     onNext('Not applicable'); 
     return null;
   }
-  return ( <div className="space-y-3"> <p className="text-sm text-center text-muted-foreground mb-4">Select the specific area of your pain within {GENERAL_PAIN_AREAS.find(a => a.id === generalLocationId)?.label || 'the selected area'}.</p> <div className="grid grid-cols-2 gap-3"> {subAreas.map(area => ( <Button key={area.id} onClick={() => setSpecificPainLocation(area.id, area.label)} variant="outline" className="w-full justify-center text-center h-auto py-3 text-sm md:text-base" > {area.label} </Button> ))} </div> {onSkip && <Button onClick={onSkip} variant="ghost" className="w-full mt-4">Skip Specific Location</Button>} </div> );
+  return ( <div className="space-y-3"> <p className="text-sm text-center text-muted-foreground mb-4">Select the specific area of your pain within {GENERAL_PAIN_AREAS.find(a => a.id === generalLocationId)?.label || 'the selected area'}.</p> <div className="grid grid-cols-2 gap-3"> {subAreas.map(area => ( <Button key={area.id} onClick={() => setSpecificPainLocation(area.id, area.label)} variant="outline" className="w-full justify-center text-center h-auto py-3 text-sm md:text-base whitespace-normal" > {area.label} </Button> ))} </div> {onSkip && <Button onClick={onSkip} variant="ghost" className="w-full mt-4">Skip Specific Location</Button>} </div> );
 };
 
 const VITAL_STEPS_CONFIG: VitalInfo[] = [ { id: 'temperature', label: 'Body Temperature', icon: Thermometer, component: BodyTemperatureStepComponent, description: "Please select your current body temperature range." }, { id: 'heartRate', label: 'Heart Rate (Pulse)', icon: HeartPulse, component: TextVitalStepComponent, unit: 'bpm', placeholder: 'e.g., 70', description: "Enter your current heart rate in beats per minute.", inputType: 'number' }, { id: 'respiratoryRate', label: 'Respiratory Rate', icon: Wind, component: TextVitalStepComponent, unit: 'breaths/min', placeholder: 'e.g., 16', description: "Enter your current respiratory rate in breaths per minute.", inputType: 'number' }, { id: 'bloodPressure', label: 'Blood Pressure', icon: Gauge, component: TextVitalStepComponent, unit: 'mmHg', placeholder: 'e.g., 120/80', description: "Enter your current blood pressure (Systolic/Diastolic)." }, { id: 'oxygenSaturation', label: 'Oxygen Saturation', icon: Percent, component: TextVitalStepComponent, unit: '%', placeholder: 'e.g., 98', description: "Enter your current oxygen saturation level (SpO2).", inputType: 'number' }, { id: 'painLevel', label: 'Pain Level (1-5)', icon: Smile, component: PainLevelStepComponent, description: "Please rate your current pain level on a scale of 1 to 5." }, { id: 'bloodGlucose', label: 'Blood Glucose', icon: Droplet, component: TextVitalStepComponent, unit: 'mg/dL', placeholder: 'e.g., 90 (or specify mmol/L)', description: "Enter your current blood glucose level. Specify units if not mg/dL." }, ];
@@ -371,7 +371,7 @@ export default function PreconsultationPage() {
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {SKIN_CONSULT_CATEGORIES.map(cat => (
-          <Button key={cat.id} onClick={() => handleSelectSkinMainCategory(cat)} variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-base text-center">
+          <Button key={cat.id} onClick={() => handleSelectSkinMainCategory(cat)} variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-base text-center whitespace-normal">
             {cat.icon && <cat.icon className="h-8 w-8 text-primary" />}
             {cat.label}
           </Button>
@@ -396,7 +396,12 @@ export default function PreconsultationPage() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {subCategories.map(subCat => (
-            <Button key={subCat.id} onClick={() => handleSelectSkinArea(subCat)} variant="outline" className="h-auto py-3 text-sm text-center">
+            <Button 
+              key={subCat.id} 
+              onClick={() => handleSelectSkinArea(subCat)} 
+              variant="outline" 
+              className="h-auto py-3 text-sm text-center whitespace-normal"
+            >
               {subCat.label}
             </Button>
           ))}
