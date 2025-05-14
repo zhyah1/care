@@ -5,12 +5,17 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear } from "lucide-react"; // Added HelpingHand, CircleHelp, Ear
+import { 
+  Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear,
+  ShieldAlert, Scissors, Droplet, ShieldCheck, Virus, Filter, Ribbon, Eye, Recycle, Wand2,
+  Footprints, Lung, BrainCog, UsersRound, Hand, Sparkles, Activity // Added Sparkles & Activity for Dermatologist & Endocrinologist
+} from "lucide-react";
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
 
 interface Specialist {
   name: string;
+  description: string;
   icon: LucideIcon;
 }
 
@@ -18,39 +23,75 @@ interface DoctorProfile {
   id: string;
   name: string;
   specialty: string;
-  location: string; // e.g., "City Hospital, 2km away"
+  location: string; 
   rating: number; 
   imageUrl: string;
   availability: string;
 }
 
 const specialists: Specialist[] = [
-  { name: "Cardiology", icon: Heart },
-  { name: "Neurology", icon: Brain },
-  { name: "Orthopedics", icon: Bone },
-  { name: "Pediatrics", icon: Baby },
-  { name: "General Practice", icon: Stethoscope },
-  { name: "Dermatology", icon: Users }, 
-  { name: "Gynecology & Obstetrics", icon: HelpingHand },
-  { name: "Gastroenterology", icon: CircleHelp },
-  { name: "ENT", icon: Ear },
+  { name: "Allergist", description: "Allergies and immune disorders", icon: ShieldAlert },
+  { name: "Cardiologist", description: "Heart and vascular health", icon: Heart },
+  { name: "Chiropractor", description: "Musculoskeletal and spinal care", icon: Bone },
+  { name: "Dermatologist", description: "Skin, hair, and nail conditions", icon: Sparkles },
+  { name: "Endocrinologist", description: "Hormonal and gland issues", icon: Activity },
+  { name: "Gastroenterologist", description: "Digestive system", icon: CircleHelp },
+  { name: "General Surgeon", description: "Surgical interventions", icon: Scissors },
+  { name: "Gynecologist", description: "Women’s reproductive health", icon: HelpingHand },
+  { name: "Hematologist", description: "Blood disorders", icon: Droplet },
+  { name: "Immunologist", description: "Immune system conditions", icon: ShieldCheck },
+  { name: "Infectious Disease Specialist", description: "Infections and pathogen-based diseases", icon: Virus },
+  { name: "Nephrologist", description: "Kidney health", icon: Filter },
+  { name: "Neurologist", description: "Brain and nervous system", icon: Brain },
+  { name: "Obstetrician", description: "Pregnancy and childbirth", icon: Baby }, // Can be combined with GYN or separate
+  { name: "Oncologist", description: "Cancer treatment", icon: Ribbon },
+  { name: "Ophthalmologist", description: "Eye and vision", icon: Eye },
+  { name: "Orthopedist", description: "Bones, joints, and muscles", icon: Bone },
+  { name: "Otolaryngologist (ENT)", description: "ENT specialist", icon: Ear },
+  { name: "Pediatrician", description: "Child health", icon: Baby },
+  { name: "Physical Medicine & Rehab", description: "Functional restoration", icon: Recycle },
+  { name: "Plastic Surgeon", description: "Cosmetic and reconstructive surgery", icon: Wand2 },
+  { name: "Podiatrist", description: "Foot and ankle health", icon: Footprints },
+  { name: "Pulmonologist", description: "Lung and respiratory", icon: Lung },
+  { name: "Psychiatrist", description: "Mental health", icon: BrainCog },
+  { name: "Reproductive Medicine", description: "Fertility and reproductive care", icon: UsersRound },
+  { name: "Rheumatologist", description: "Autoimmune and joint disorders", icon: Hand },
+  { name: "Urologist", description: "Urinary and male reproductive system", icon: Droplet },
+  { name: "General Practice", description: "General health and wellness", icon: Stethoscope }, // Kept from original for broad coverage
 ];
 
+
 const allDoctors: DoctorProfile[] = [
-  { id: "1", name: "Dr. Emily Carter", specialty: "Cardiology", location: "Heartbeat Clinic, 3km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Fri" },
-  { id: "2", name: "Dr. Benjamin Lee", specialty: "Neurology", location: "MindWell Institute, 5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
-  { id: "3", name: "Dr. Sarah Green", specialty: "Orthopedics", location: "Joint & Bone Center, 1.5km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Fri" },
-  { id: "4", name: "Dr. Kevin Mitchell", specialty: "Pediatrics", location: "KidsCare Hospital, 7km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Tue, Thu" },
+  { id: "1", name: "Dr. Emily Carter", specialty: "Cardiologist", location: "Heartbeat Clinic, 3km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Fri" },
+  { id: "2", name: "Dr. Benjamin Lee", specialty: "Neurologist", location: "MindWell Institute, 5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
+  { id: "3", name: "Dr. Sarah Green", specialty: "Orthopedist", location: "Joint & Bone Center, 1.5km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Fri" },
+  { id: "4", name: "Dr. Kevin Mitchell", specialty: "Pediatrician", location: "KidsCare Hospital, 7km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Tue, Thu" },
   { id: "5", name: "Dr. Olivia White", specialty: "General Practice", location: "Community Health Hub, 4km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Wed, Fri" },
-  { id: "6", name: "Dr. John Davis", specialty: "Dermatology", location: "SkinFirst Clinic, 6km away", rating: 4.4, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
-  { id: "7", name: "Dr. Anya Sharma", specialty: "Cardiology", location: "City General Hospital - Cardiac Unit, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
+  { id: "6", name: "Dr. John Davis", specialty: "Dermatologist", location: "SkinFirst Clinic, 6km away", rating: 4.4, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
+  { id: "7", name: "Dr. Anya Sharma", specialty: "Cardiologist", location: "City General Hospital - Cardiac Unit, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
   { id: "8", name: "Dr. Michael Brown", specialty: "General Practice", location: "Downtown Medical, 2.5km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
-  { id: "9", name: "Dr. Jessica Chen", specialty: "Gynecology & Obstetrics", location: "Women's Wellness Center, 4.2km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Thu" },
-  { id: "10", name: "Dr. Laura Wilson", specialty: "Gynecology & Obstetrics", location: "Family Birth Place, 6.8km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
-  { id: "11", name: "Dr. David Kim", specialty: "Gastroenterology", location: "Digestive Health Institute, 3.5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
-  { id: "12", name: "Dr. Robert Harris", specialty: "Gastroenterology", location: "City General - GI Unit, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
-  { id: "13", name: "Dr. Linda Martinez", specialty: "ENT", location: "Sound & Sinus Clinic, 5.1km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Fri" },
-  { id: "14", name: "Dr. James Rodriguez", specialty: "ENT", location: "Head & Neck Associates, 2.9km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
+  { id: "9", name: "Dr. Jessica Chen", specialty: "Gynecologist", location: "Women's Wellness Center, 4.2km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Thu" },
+  { id: "10", name: "Dr. Laura Wilson", specialty: "Obstetrician", location: "Family Birth Place, 6.8km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
+  { id: "11", name: "Dr. David Kim", specialty: "Gastroenterologist", location: "Digestive Health Institute, 3.5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
+  { id: "12", name: "Dr. Robert Harris", specialty: "General Surgeon", location: "City Surgical Center, 8km away", rating: 4.3, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
+  { id: "13", name: "Dr. Linda Martinez", specialty: "Otolaryngologist (ENT)", location: "Sound & Sinus Clinic, 5.1km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Fri" },
+  { id: "14", name: "Dr. James Rodriguez", specialty: "Pulmonologist", location: "Lung Health Associates, 2.9km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
+  { id: "15", name: "Dr. Karen Hall", specialty: "Allergist", location: "Allergy & Asthma Center, 4km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed" },
+  { id: "16", name: "Dr. Brian Young", specialty: "Chiropractor", location: "Spine & Wellness Clinic, 3.2km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu, Fri" },
+  { id: "17", name: "Dr. Lisa King", specialty: "Endocrinologist", location: "Hormone Balance Institute, 6.1km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Fri" },
+  { id: "18", name: "Dr. Steven Walker", specialty: "Hematologist", location: "Blood Health Specialists, 5.5km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Wed, Thu" },
+  { id: "19", name: "Dr. Nancy Allen", specialty: "Immunologist", location: "Immune System Clinic, 7.3km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Fri" },
+  { id: "20", name: "Dr. Daniel Scott", specialty: "Infectious Disease Specialist", location: "Contagion Control Center, 9km away", rating: 4.4, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
+  { id: "21", name: "Dr. Patricia Adams", specialty: "Nephrologist", location: "Kidney Care Group, 4.8km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Fri" },
+  { id: "22", name: "Dr. Mark Roberts", specialty: "Oncologist", location: "Comprehensive Cancer Care, 10km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "Varies, call for appt" },
+  { id: "23", name: "Dr. Jennifer Evans", specialty: "Ophthalmologist", location: "ClearView Eye Institute, 3.7km away", rating: 4.8, imageUrl: "https://placehold.co/100x100.png", availability: "Mon - Thu" },
+  { id: "24", name: "Dr. Christopher Hill", specialty: "Physical Medicine & Rehab", location: "Rehab & Recovery Center, 5.2km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Wed, Fri" },
+  { id: "25", name: "Dr. Amanda Baker", specialty: "Plastic Surgeon", location: "Aesthetics & Reconstruction, 6.5km away", rating: 4.5, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Thu" },
+  { id: "26", name: "Dr. George Nelson", specialty: "Podiatrist", location: "Foot & Ankle Specialists, 2.1km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Wed, Fri" },
+  { id: "27", name: "Dr. Sandra Turner", specialty: "Psychiatrist", location: "Mindful Psychiatry, 7.8km away", rating: 4.4, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Tue, Thu" },
+  { id: "28", name: "Dr. William Flores", specialty: "Reproductive Medicine", location: "Fertility & Family Center, 4.3km away", rating: 4.9, imageUrl: "https://placehold.co/100x100.png", availability: "By appointment" },
+  { id: "29", name: "Dr. Angela Cook", specialty: "Rheumatologist", location: "Joint & Autoimmune Clinic, 8.2km away", rating: 4.6, imageUrl: "https://placehold.co/100x100.png", availability: "Tue, Thu" },
+  { id: "30", name: "Dr. Charles Bell", specialty: "Urologist", location: "Urology Health Group, 3.9km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Fri" },
 ];
 
 export default function FindADoctorPage() {
@@ -61,8 +102,8 @@ export default function FindADoctorPage() {
 
   const handleSpecialtySelect = (specialtyName: string) => {
     setSelectedSpecialty(specialtyName);
-    setSearchTerm(specialtyName); // Pre-fill search term
-    // Optionally, trigger search immediately: performSearch(specialtyName, specialtyName);
+    setSearchTerm(specialtyName); 
+    performSearch(specialtyName, specialtyName); // Trigger search immediately
   };
 
   const performSearch = (currentSearchTerm: string, currentSpecialty: string | null) => {
@@ -73,14 +114,9 @@ export default function FindADoctorPage() {
       results = results.filter(doctor => doctor.specialty.toLowerCase() === currentSpecialty.toLowerCase());
     }
 
-    if (currentSearchTerm && currentSearchTerm !== currentSpecialty) { // Avoid double filtering if specialty is also the search term
+    // If search term is different from selected specialty, or if no specialty is selected, filter by search term
+    if (currentSearchTerm && (currentSearchTerm.toLowerCase() !== (currentSpecialty || '').toLowerCase() || !currentSpecialty)) {
         results = results.filter(doctor =>
-        doctor.name.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
-        doctor.specialty.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
-        doctor.location.toLowerCase().includes(currentSearchTerm.toLowerCase())
-      );
-    } else if (currentSearchTerm && !currentSpecialty) { // if no specialty selected, search by term across all fields
-       results = results.filter(doctor =>
         doctor.name.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
         doctor.specialty.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
         doctor.location.toLowerCase().includes(currentSearchTerm.toLowerCase())
@@ -98,27 +134,29 @@ export default function FindADoctorPage() {
     <div className="space-y-8">
       <div className="flex flex-col items-center text-center">
         <Users className="h-12 w-12 text-primary mb-4" />
-        <h1 className="text-4xl font-bold text-foreground">Find Your Doctor</h1>
+        <h1 className="text-4xl font-bold text-foreground">Let’s select your specialist</h1>
         <p className="text-muted-foreground max-w-xl mt-2">
-          Search for healthcare professionals by name, specialty, or location, or choose a specialty below to get started. We'll help you find care within a 10km vicinity.
+          Which specialist would you like to work with today? Or, search directly below.
         </p>
       </div>
       
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Choose a Specialty</CardTitle>
-          <CardDescription>Click on a specialty to quickly find doctors in that field.</CardDescription>
+          <CardDescription>Click on a specialty to quickly find doctors in that field. We'll help you find care within a 10km vicinity.</CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"> {/* Adjusted grid for more items */}
+        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {specialists.map((specialist) => (
             <Button 
               key={specialist.name} 
               variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 text-center hover:bg-accent/10 whitespace-normal" // Added whitespace-normal
+              className="h-auto py-4 flex flex-col items-center gap-2 text-center hover:bg-accent/10 whitespace-normal"
               onClick={() => handleSpecialtySelect(specialist.name)}
+              title={`${specialist.name} - ${specialist.description}`}
             >
               <specialist.icon className="h-10 w-10 text-primary mb-1" />
               <span className="text-sm font-medium">{specialist.name}</span>
+              <span className="text-xs text-muted-foreground px-1">{specialist.description}</span>
             </Button>
           ))}
         </CardContent>
@@ -139,7 +177,7 @@ export default function FindADoctorPage() {
               onChange={(e) => {
                 setSearchTerm(e.target.value);
                 if (selectedSpecialty && e.target.value.toLowerCase() !== selectedSpecialty.toLowerCase()){
-                    setSelectedSpecialty(null); // Clear specialty if search term changes from it
+                    setSelectedSpecialty(null); 
                 }
               }}
             />
