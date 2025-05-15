@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -6,6 +7,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, Settings, User, Bell } from 'lucide-react';
 
 export default function SiteHeader() {
+  // In a real app, isAuthenticated would come from an auth context or similar
+  // For this prototype, SiteHeader is only rendered when the user is authenticated (see layout.tsx)
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
       <SidebarTrigger className="md:hidden" />
@@ -32,16 +36,18 @@ export default function SiteHeader() {
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/profile" className="flex items-center gap-2">
+            <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
               <User className="h-4 w-4" /> Profile
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem className="flex items-center gap-2">
+          <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
             <Settings className="h-4 w-4" /> Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="flex items-center gap-2 text-destructive hover:!text-destructive-foreground hover:!bg-destructive/90">
-            <LogOut className="h-4 w-4" /> Logout
+          <DropdownMenuItem asChild>
+            <Link href="/login" className="flex items-center gap-2 text-destructive hover:!text-destructive-foreground hover:!bg-destructive/90 cursor-pointer">
+              <LogOut className="h-4 w-4" /> Logout
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

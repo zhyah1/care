@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -27,18 +28,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // For this build, we assume the user is always authenticated to show the main app layout.
-  // In a real app, this would be based on actual authentication state.
-  const isAuthenticated = true; 
+  // IMPORTANT: Simulate authentication state for the prototype.
+  // Set to `true` to see the main authenticated application.
+  // Set to `false` to see the login page and unauthenticated flow.
+  const isAuthenticated = false; 
 
   if (!isAuthenticated) {
-    // Render a different layout for unauthenticated users (e.g., a simple landing page or login page)
-    // For this exercise, the homepage (app/page.tsx) will handle its own full-page display
-    // if we were to set isAuthenticated = false and modify its content.
-    // However, the request implies building out the app structure, so we proceed as if authenticated.
-    // The homepage content below will be rendered within the authenticated layout.
+    // Render a simpler layout for unauthenticated users (e.g., login page)
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
+          <Toaster />
+          {children}
+        </body>
+      </html>
+    );
   }
 
+  // Render the main application layout for authenticated users
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
