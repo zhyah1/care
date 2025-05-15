@@ -1,59 +1,61 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ClipboardCheck, UploadCloud, FileText } from "lucide-react";
+import { ClipboardCheck, Upload, FileSearch } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
 export default function CheckAReportPage() {
-  const reports = [
-    { id: 1, name: "Blood Test Results - CBC", date: "2024-07-15", type: "Lab Report" },
-    { id: 2, name: "Chest X-Ray Findings", date: "2024-07-10", type: "Imaging Report" },
-    { id: 3, name: "Annual Physical Summary", date: "2024-06-20", type: "Consultation Notes" },
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <ClipboardCheck className="h-8 w-8 text-primary" />
-          Check a Report
+          AI Report Check & Analysis
         </h1>
-        <Button>
-          <UploadCloud className="mr-2 h-4 w-4" /> Upload New Report
-        </Button>
+        {/* Removed Upload New Report button from header as functionality is now in the card */}
       </div>
       
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Your Medical Reports</CardTitle>
-          <CardDescription>Access and manage your uploaded medical reports and documents.</CardDescription>
+          <CardTitle>Get AI-Powered Insights on Your Medical Reports</CardTitle>
+          <CardDescription>
+            Upload a report (e.g., X-ray, Ultrasound, Lab Results) or paste its text to get an AI-generated summary and analysis. This is not a diagnosis.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-           <div className="mb-6">
-            <Input type="search" placeholder="Search reports by name or date..." />
+        <CardContent className="space-y-6">
+          <div>
+            <Label htmlFor="reportFile" className="mb-2 block text-sm font-medium text-foreground">
+              Upload Report File (e.g., PDF, TXT, DOCX, image of report)
+            </Label>
+            <Input id="reportFile" type="file" className="mb-2" />
+            <p className="text-xs text-muted-foreground">Or paste report text below:</p>
           </div>
-          {reports.length > 0 ? (
-            <ul className="space-y-4">
-              {reports.map((report) => (
-                <li key={report.id} className="p-4 border rounded-md bg-card hover:shadow-md transition-shadow flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-6 w-6 text-primary" />
-                    <div>
-                      <h3 className="text-md font-semibold text-foreground">{report.name}</h3>
-                      <p className="text-xs text-muted-foreground">{report.type} - {report.date}</p>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm">View</Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground text-center py-4">No reports uploaded yet. Click "Upload New Report" to add one.</p>
-          )}
-          <p className="text-muted-foreground mt-6">
-            This section allows you to view and manage your medical reports.
-            Secure report storage and viewing functionalities will be implemented here.
+          
+          <div>
+            <Label htmlFor="reportText" className="mb-2 block text-sm font-medium text-foreground">
+              Paste Report Text
+            </Label>
+            <Textarea 
+              id="reportText"
+              placeholder="Paste the content of your medical report here..." 
+              rows={10}
+              className="mb-4"
+            />
+          </div>
+          
+          <Button className="w-full md:w-auto bg-accent text-accent-foreground hover:bg-accent/80">
+            <FileSearch className="mr-2 h-4 w-4" /> Analyze Report with AI
+          </Button>
+           <p className="text-xs text-muted-foreground mt-4 text-center">
+            AI analysis provides informational insights and should not replace professional medical advice.
           </p>
+          {/* Placeholder for AI analysis output */}
+          <div className="mt-6 p-6 border-dashed border-2 border-muted-foreground/30 rounded-lg">
+            <h3 className="text-lg font-semibold text-foreground mb-2">AI Analysis Results:</h3>
+            <p className="text-muted-foreground text-center">AI-generated summary, key findings, and potential questions for your doctor will appear here.</p>
+          </div>
         </CardContent>
       </Card>
     </div>
