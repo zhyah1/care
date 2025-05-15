@@ -1,88 +1,89 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 96%; /* Light Gray #f5f5f5 */
-    --foreground: 240 10% 3.9%; /* Default dark for text */
+    --background: 270 30% 96%; /* Very light lavender */
+    --foreground: 270 10% 15%; /* Dark purple/almost black */
 
     --card: 0 0% 100%; /* White cards */
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 270 10% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 270 10% 15%;
 
-    --primary: 174 45% 50%; /* Soft Teal #4db6ac */
-    --primary-foreground: 0 0% 100%; /* White for text on teal */
+    --primary: 270 60% 55%; /* Main purple */
+    --primary-foreground: 0 0% 100%; /* White for text on primary */
 
-    --secondary: 240 4.8% 95.9%; /* Default light gray for secondary elements */
-    --secondary-foreground: 240 5.9% 10%; /* Default dark for text on secondary */
+    --secondary: 270 30% 90%; /* Light purple-gray for secondary elements */
+    --secondary-foreground: 270 10% 25%; /* Darker text for secondary */
 
-    --muted: 240 4.8% 92.9%; /* Slightly darker muted for better visibility on light gray background */
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted: 270 20% 92%; /* Very light purple-gray for muted */
+    --muted-foreground: 270 10% 45%; /* Medium dark purple-gray */
 
-    --accent: 207 98% 37%; /* Vibrant Blue #0277bd */
-    --accent-foreground: 0 0% 100%; /* White for text on blue */
+    --accent: 280 70% 65%; /* Vibrant accent purple */
+    --accent-foreground: 0 0% 100%; /* White for text on accent */
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84.2% 60.2%; /* Default red for destructive actions */
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 207 98% 37%; /* Use accent blue for rings */
+    --border: 270 20% 88%; /* Light purple-gray border */
+    --input: 270 20% 88%;
+    --ring: 280 70% 65%; /* Accent purple for rings */
 
     --radius: 0.5rem;
 
     /* ShadCN Sidebar specific theme variables */
-    --sidebar-background: 240 5.9% 10%; /* Dark background for sidebar */
-    --sidebar-foreground: 0 0% 98%; /* Light text for sidebar */
-    --sidebar-primary: 174 45% 50%; /* Teal for active/primary items in sidebar */
-    --sidebar-primary-foreground: 0 0% 100%; /* White text on teal */
-    --sidebar-accent: 240 3.7% 15.9%; /* Accent for hover items in sidebar */
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 207 98% 37%;
+    --sidebar-background: 270 25% 20%; /* Dark Purple for sidebar */
+    --sidebar-foreground: 270 20% 95%; /* Light text for sidebar */
+    --sidebar-primary: 270 60% 65%; /* Primary purple for active/primary items in sidebar */
+    --sidebar-primary-foreground: 0 0% 100%; /* White text on primary */
+    --sidebar-accent: 270 20% 30%; /* Slightly lighter dark purple for hover items in sidebar */
+    --sidebar-accent-foreground: 270 20% 95%;
+    --sidebar-border: 270 20% 30%;
+    --sidebar-ring: 280 70% 70%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 270 15% 10%; /* Very dark purple */
+    --foreground: 270 20% 95%; /* Very light lavender/off-white text */
 
-    --card: 240 5.9% 10%;
-    --card-foreground: 0 0% 98%;
+    --card: 270 15% 15%; /* Dark purple card */
+    --card-foreground: 270 20% 95%;
 
-    --popover: 240 5.9% 10%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 270 15% 15%;
+    --popover-foreground: 270 20% 95%;
 
-    --primary: 174 45% 50%;
+    --primary: 270 60% 65%; /* Slightly lighter primary purple for dark mode */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 270 15% 25%; /* Darker purple-gray for secondary elements */
+    --secondary-foreground: 270 20% 85%; /* Lighter text for secondary */
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 270 15% 25%;
+    --muted-foreground: 270 15% 60%; /* Medium light purple-gray */
 
-    --accent: 207 98% 47%; /* Lighter blue for dark mode */
+    --accent: 280 70% 70%; /* Lighter vibrant accent purple for dark mode */
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 70% 50%; /* Adjusted red for dark mode */
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 207 98% 47%;
+    --border: 270 15% 30%; /* Dark purple-gray border */
+    --input: 270 15% 30%;
+    --ring: 280 70% 70%;
     
     /* ShadCN Sidebar dark theme variables */
-    --sidebar-background: 0 0% 3.9%; /* Even darker for dark sidebar */
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 174 45% 50%;
+    --sidebar-background: 270 10% 8%; /* Even darker purple for dark sidebar */
+    --sidebar-foreground: 270 20% 95%;
+    --sidebar-primary: 270 60% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4.8% 95.9%; /* Light accent for dark sidebar hover */
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 207 98% 47%;
+    --sidebar-accent: 270 30% 90%; /* Light purple accent for dark sidebar hover */
+    --sidebar-accent-foreground: 270 10% 15%; /* Dark text on light accent */
+    --sidebar-border: 270 15% 30%;
+    --sidebar-ring: 280 70% 70%;
   }
 }
 
