@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { 
   Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear,
   ShieldAlert, Scissors, Droplet, ShieldCheck, Bug, Filter, Ribbon, Eye, Recycle, Wand2,
-  Footprints, Wind, BrainCog, UsersRound, Hand, Sparkles, Activity 
+  Footprints, Wind, BrainCog, UsersRound, Hand, Sparkles, Activity, MapPin
 } from "lucide-react";
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
@@ -43,7 +43,7 @@ const specialists: Specialist[] = [
   { name: "Infectious Disease Specialist", description: "Infections and pathogen-based diseases", icon: Bug },
   { name: "Nephrologist", description: "Kidney health", icon: Filter },
   { name: "Neurologist", description: "Brain and nervous system", icon: Brain },
-  { name: "Obstetrician", description: "Pregnancy and childbirth", icon: Baby }, // Can be combined with GYN or separate
+  { name: "Obstetrician", description: "Pregnancy and childbirth", icon: Baby }, 
   { name: "Oncologist", description: "Cancer treatment", icon: Ribbon },
   { name: "Ophthalmologist", description: "Eye and vision", icon: Eye },
   { name: "Orthopedist", description: "Bones, joints, and muscles", icon: Bone },
@@ -114,7 +114,6 @@ export default function FindADoctorPage() {
       results = results.filter(doctor => doctor.specialty.toLowerCase() === currentSpecialty.toLowerCase());
     }
 
-    // If search term is different from selected specialty, or if no specialty is selected, filter by search term
     if (currentSearchTerm && (currentSearchTerm.toLowerCase() !== (currentSpecialty || '').toLowerCase() || !currentSpecialty)) {
         results = results.filter(doctor =>
         doctor.name.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
@@ -165,7 +164,10 @@ export default function FindADoctorPage() {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Search Professionals</CardTitle>
-          <CardDescription>Enter doctor's name, specialty, or part of their location.</CardDescription>
+          <CardDescription>
+            Enter doctor's name, specialty, or part of their location. 
+            Update your profile location for more tailored local results.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex w-full items-center space-x-2 mb-6">
@@ -195,7 +197,19 @@ export default function FindADoctorPage() {
 
           {filteredDoctors.length > 0 && (
             <div className="space-y-6">
-              <h3 className="text-xl font-semibold text-foreground">
+               <Card className="mt-6 border-dashed border-2 border-muted-foreground/30 rounded-lg shadow-none">
+                <CardContent className="p-6 text-center">
+                  <MapPin className="h-10 w-10 text-primary mx-auto mb-3" />
+                  <p className="text-muted-foreground">
+                    An interactive map showing doctor locations near you would appear here.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    (Map functionality is a placeholder for this prototype)
+                  </p>
+                </CardContent>
+              </Card>
+
+              <h3 className="text-xl font-semibold text-foreground pt-4">
                 Search Results {selectedSpecialty ? `for ${selectedSpecialty}` : (searchTerm ? `for "${searchTerm}"` : "")}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -237,7 +251,3 @@ export default function FindADoctorPage() {
     </div>
   );
 }
-
-    
-
-    

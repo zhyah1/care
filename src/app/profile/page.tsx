@@ -12,7 +12,8 @@ import {
   Syringe, 
   ClipboardList, 
   Network,
-  ChevronRight
+  ChevronRight,
+  MapPin as LocationIcon // Renamed to avoid conflict if MapPin is used elsewhere
 } from 'lucide-react';
 
 // Mock data for demonstration
@@ -21,7 +22,8 @@ const patientData = {
   dob: '1985-07-22',
   email: 'jane.doe@example.com',
   phone: '(555) 123-4567',
-  sexGender: 'Female', // Added Sex/Gender
+  sexGender: 'Female',
+  location: '123 Health St, Wellness City, HC 12345', // Added location
 };
 
 const healthRecordSections = [
@@ -54,9 +56,13 @@ export default function ProfilePage() {
           <CardContent className="space-y-2">
             <p><strong>Name:</strong> {patientData.name}</p>
             <p><strong>Date of Birth:</strong> {patientData.dob}</p>
-            <p><strong>Sex/Gender:</strong> {patientData.sexGender}</p> {/* Display Sex/Gender */}
+            <p><strong>Sex/Gender:</strong> {patientData.sexGender}</p>
             <p><strong>Email:</strong> {patientData.email}</p>
             <p><strong>Phone:</strong> {patientData.phone}</p>
+            <p className="flex items-start">
+              <strong className="mr-1">Location:</strong> 
+              <span className="flex-1">{patientData.location}</span>
+            </p>
             <Button variant="outline" size="sm" className="mt-4">
               Edit Details
             </Button>
