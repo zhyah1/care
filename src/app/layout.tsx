@@ -31,7 +31,7 @@ export default function RootLayout({
   // IMPORTANT: Simulate authentication state for the prototype.
   // Set to `true` to see the main authenticated application.
   // Set to `false` to see the login page and unauthenticated flow.
-  const isAuthenticated = false; 
+  const isAuthenticated = true; 
 
   if (!isAuthenticated) {
     // Render a simpler layout for unauthenticated users (e.g., login page)
