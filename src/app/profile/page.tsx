@@ -21,6 +21,7 @@ const patientData = {
   dob: '1985-07-22',
   email: 'jane.doe@example.com',
   phone: '(555) 123-4567',
+  sexGender: 'Female', // Added Sex/Gender
 };
 
 const healthRecordSections = [
@@ -53,6 +54,7 @@ export default function ProfilePage() {
           <CardContent className="space-y-2">
             <p><strong>Name:</strong> {patientData.name}</p>
             <p><strong>Date of Birth:</strong> {patientData.dob}</p>
+            <p><strong>Sex/Gender:</strong> {patientData.sexGender}</p> {/* Display Sex/Gender */}
             <p><strong>Email:</strong> {patientData.email}</p>
             <p><strong>Phone:</strong> {patientData.phone}</p>
             <Button variant="outline" size="sm" className="mt-4">
