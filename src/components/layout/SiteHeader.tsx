@@ -6,14 +6,20 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, Settings, User, Bell } from 'lucide-react';
 
-export default function SiteHeader() {
+interface SiteHeaderProps {
+  userRole?: 'patient' | 'doctor' | 'hospital' | 'admin';
+}
+
+export default function SiteHeader({ userRole = 'patient' }: SiteHeaderProps) {
   // In a real app, isAuthenticated would come from an auth context or similar
   // For this prototype, SiteHeader is only rendered when the user is authenticated (see layout.tsx)
+
+  const roleDisplay = userRole.charAt(0).toUpperCase() + userRole.slice(1);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
       <SidebarTrigger className="md:hidden" />
-      <Link href="/dashboard" className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
+      <Link href={userRole === 'patient' ? "/dashboard" : `/${userRole}-dashboard`} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
         HealthWise AI
       </Link>
       <div className="relative ml-auto flex-1 md:grow-0">
@@ -28,18 +34,21 @@ export default function SiteHeader() {
           <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
             <Avatar>
               <AvatarImage src="https://placehold.co/40x40.png" alt="User Avatar" data-ai-hint="user avatar" />
-              <AvatarFallback>JD</AvatarFallback>
+              <AvatarFallback>{userRole === 'patient' ? 'JD' : roleDisplay.substring(0,1)}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>My Account ({roleDisplay})</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
-              <User className="h-4 w-4" /> Profile
-            </Link>
-          </DropdownMenuItem>
+          {userRole === 'patient' && (
+            <DropdownMenuItem asChild>
+              <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
+                <User className="h-4 w-4" /> Profile
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {/* Add role-specific profile/settings links if needed */}
           <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
             <Settings className="h-4 w-4" /> Settings
           </DropdownMenuItem>
