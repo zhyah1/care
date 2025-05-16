@@ -1,10 +1,18 @@
 
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ClipboardCheck, Upload, FileSearch } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { ClipboardCheck, PlusCircle, FileText, FileSearch } from "lucide-react";
+import Link from "next/link";
+
+// Mock data for existing reports
+const mockReports = [
+  { id: "1", name: "X-Ray - Chest", date: "2024-07-15", type: "Imaging" },
+  { id: "2", name: "Blood Test Panel - CBC", date: "2024-07-01", type: "Lab Results" },
+  { id: "3", name: "Ultrasound - Abdomen", date: "2024-06-20", type: "Imaging" },
+  { id: "4", name: "MRI - Brain", date: "2024-05-10", type: "Imaging" },
+];
 
 export default function CheckAReportPage() {
   return (
@@ -12,50 +20,65 @@ export default function CheckAReportPage() {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <ClipboardCheck className="h-8 w-8 text-primary" />
-          AI Report Check & Analysis
+          Medical Reports
         </h1>
-        {/* Removed Upload New Report button from header as functionality is now in the card */}
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" /> Upload New Report
+        </Button>
       </div>
       
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Get AI-Powered Insights on Your Medical Reports</CardTitle>
+          <CardTitle>Your Medical Report Log</CardTitle>
           <CardDescription>
-            Upload a report (e.g., X-ray, Ultrasound, Lab Results) or paste its text to get an AI-generated summary and analysis. This is not a diagnosis.
+            Access your uploaded medical reports. Select a report to view or analyze it with AI.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div>
-            <Label htmlFor="reportFile" className="mb-2 block text-sm font-medium text-foreground">
-              Upload Report File (e.g., PDF, TXT, DOCX, image of report)
-            </Label>
-            <Input id="reportFile" type="file" className="mb-2" />
-            <p className="text-xs text-muted-foreground">Or paste report text below:</p>
-          </div>
-          
-          <div>
-            <Label htmlFor="reportText" className="mb-2 block text-sm font-medium text-foreground">
-              Paste Report Text
-            </Label>
-            <Textarea 
-              id="reportText"
-              placeholder="Paste the content of your medical report here..." 
-              rows={10}
-              className="mb-4"
-            />
-          </div>
-          
-          <Button className="w-full md:w-auto bg-accent text-accent-foreground hover:bg-accent/80">
-            <FileSearch className="mr-2 h-4 w-4" /> Analyze Report with AI
-          </Button>
+        <CardContent className="space-y-4">
+          {mockReports.length > 0 ? (
+            <ul className="space-y-3">
+              {mockReports.map((report) => (
+                <li key={report.id} className="p-4 border rounded-md bg-card hover:shadow-md transition-shadow">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-primary">{report.name}</h3>
+                      <p className="text-sm text-muted-foreground">Date: {report.date} | Type: {report.type}</p>
+                    </div>
+                    <div className="flex gap-2 mt-2 sm:mt-0">
+                      <Button variant="outline" size="sm">
+                        <FileText className="mr-2 h-4 w-4" /> View Report
+                      </Button>
+                      <Button asChild variant="default" size="sm" className="bg-accent text-accent-foreground hover:bg-accent/80">
+                        <Link href="/report-analysis">
+                          <FileSearch className="mr-2 h-4 w-4" /> Analyze Report
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-center py-10">
+              <p className="text-xl text-muted-foreground">No reports uploaded yet.</p>
+              <p className="text-sm text-muted-foreground mt-2">Click "Upload New Report" to add one.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+       <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle>Understanding Your Reports</CardTitle>
+          <CardDescription>
+            Use the "Analyze Report" feature on any listed report (or go to the dedicated Report Analysis page) to get AI-powered insights.
+            This can help you understand complex medical terms and formulate questions for your doctor.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
            <p className="text-xs text-muted-foreground mt-4 text-center">
             AI analysis provides informational insights and should not replace professional medical advice.
           </p>
-          {/* Placeholder for AI analysis output */}
-          <div className="mt-6 p-6 border-dashed border-2 border-muted-foreground/30 rounded-lg">
-            <h3 className="text-lg font-semibold text-foreground mb-2">AI Analysis Results:</h3>
-            <p className="text-muted-foreground text-center">AI-generated summary, key findings, and potential questions for your doctor will appear here.</p>
-          </div>
         </CardContent>
       </Card>
     </div>
