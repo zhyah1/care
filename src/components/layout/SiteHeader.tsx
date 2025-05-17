@@ -17,9 +17,10 @@ interface SiteHeaderProps {
 }
 
 const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
+const SESSION_STORAGE_KEY = 'currentUserSession'; // Ensure this matches layout and login
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
-export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeaderProps) {
+export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [platformName, setPlatformName] = useState(DEFAULT_PLATFORM_NAME);
@@ -35,16 +36,29 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
           setPlatformName(DEFAULT_PLATFORM_NAME);
         }
       } catch (error) {
-        console.error("Error reading platform name from localStorage:", error);
+        console.error("Error reading platform name from localStorage in SiteHeader:", error);
         setPlatformName(DEFAULT_PLATFORM_NAME);
       }
     };
 
     updatePlatformName(); // Initial load
-    window.addEventListener('settingsChange', updatePlatformName); // Listen for changes
+    
+    // Listen for settings changes from other components/tabs
+    const handleSettingsChange = (event: Event) => { // Custom event
+      updatePlatformName();
+    };
+    const handleStorageChange = (event: StorageEvent) => { // Cross-tab storage event
+      if (event.key === PLATFORM_SETTINGS_KEY) {
+        updatePlatformName();
+      }
+    };
+
+    window.addEventListener('settingsChange', handleSettingsChange);
+    window.addEventListener('storage', handleStorageChange);
 
     return () => {
-      window.removeEventListener('settingsChange', updatePlatformName);
+      window.removeEventListener('settingsChange', handleSettingsChange);
+      window.removeEventListener('storage', handleStorageChange);
     };
   }, []);
   
@@ -53,14 +67,14 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem('currentUserSession');
-      window.dispatchEvent(new CustomEvent('authChange')); 
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.dispatchEvent(new CustomEvent('authChange')); // Crucial for layout update
       toast({ title: "Signed Out", description: "You have been successfully signed out." });
-      router.push('/login');
+      router.push('/login'); // Navigate to login after logout
     } catch (error) {
       console.error("Error during logout:", error);
       toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
-      router.push('/login'); 
+      router.push('/login'); // Still attempt to navigate
     }
   };
   
@@ -74,6 +88,7 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
   } else if (userRole === 'admin') {
     dashboardLink = '/admin-dashboard';
   }
+
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
@@ -98,7 +113,7 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account ({roleDisplay})</DropdownMenuLabel>
+          <DropdownMenuLabel>{userDisplayName} ({roleDisplay})</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {userRole === 'patient' && (
             <DropdownMenuItem asChild>
@@ -107,7 +122,8 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
               </Link>
             </DropdownMenuItem>
           )}
-           {/* Add links for doctor/hospital/admin profiles if they exist */}
+          {/* Add links for doctor/hospital/admin profiles if they exist later */}
+          {/* For now, settings is generic */}
           <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
             <Settings className="h-4 w-4" /> Settings
           </DropdownMenuItem>
@@ -120,5 +136,3 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
     </header>
   );
 }
-
-    

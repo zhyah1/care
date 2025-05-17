@@ -27,7 +27,7 @@ const SESSION_STORAGE_KEY = 'currentUserSession';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [isPageLoading, setIsPageLoading] = useState(true);
+  const [isPageLoading, setIsPageLoading] = useState(true); // For initial check if already logged in
   const { toast } = useToast();
   const [view, setView] = useState<'signIn' | 'signUp'>('signIn');
 
@@ -47,23 +47,17 @@ export default function LoginPage() {
         const settings = JSON.parse(storedSettings);
         setAllowNewRegistrations(settings.allowNewRegistrations !== undefined ? settings.allowNewRegistrations : true);
       } else {
-        setAllowNewRegistrations(true);
+        setAllowNewRegistrations(true); // Default if no settings found
       }
     } catch (error) {
       console.error("Error reading registration setting from localStorage:", error);
-      setAllowNewRegistrations(true);
+      setAllowNewRegistrations(true); // Fallback to true on error
     }
   }, []);
 
+  // Effect to check if user is already logged in on mount
   useEffect(() => {
-    updateRegistrationSetting();
-    const handleSettingsUpdate = () => updateRegistrationSetting();
-    window.addEventListener('settingsChange', handleSettingsUpdate);
-    window.addEventListener('storage', (event) => {
-      if (event.key === PLATFORM_SETTINGS_KEY) {
-        handleSettingsUpdate();
-      }
-    });
+    updateRegistrationSetting(); // Check registration setting
 
     try {
       const sessionString = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -78,19 +72,33 @@ export default function LoginPage() {
             case 'admin': redirectPath = '/admin-dashboard'; break;
           }
           router.replace(redirectPath); // Use replace to avoid login page in history
-          return;
+          return; // Skip setting page loading to false if redirecting
         }
       }
     } catch (error) {
       console.error("Error reading session from localStorage on login page:", error);
+      // Potentially clear corrupted session data if needed
+      // localStorage.removeItem(SESSION_STORAGE_KEY);
     }
-    setIsPageLoading(false);
+    setIsPageLoading(false); // Only set if not redirecting
+
+    // Listener for platform settings changes (e.g., allowNewRegistrations)
+    const handleSettingsUpdate = () => updateRegistrationSetting();
+    window.addEventListener('settingsChange', handleSettingsUpdate);
+    // Also listen to 'storage' event for cross-tab updates of platform settings
+    const handleStorageEvent = (event: StorageEvent) => {
+      if (event.key === PLATFORM_SETTINGS_KEY) {
+        handleSettingsUpdate();
+      }
+    };
+    window.addEventListener('storage', handleStorageEvent);
 
     return () => {
       window.removeEventListener('settingsChange', handleSettingsUpdate);
-      // window.removeEventListener('storage', handleStorageEvent); // If specific storage event handling needed
+      window.removeEventListener('storage', handleStorageEvent);
     };
   }, [router, updateRegistrationSetting]);
+
 
   const getStoredUsers = (): StoredUser[] => {
     try {
@@ -98,7 +106,7 @@ export default function LoginPage() {
       return usersString ? JSON.parse(usersString) : [];
     } catch (error) {
       console.error("Error reading users from localStorage:", error);
-      return [];
+      return []; // Return empty array on error
     }
   };
 
@@ -113,20 +121,26 @@ export default function LoginPage() {
 
   const performLoginNavigation = (user: StoredUser, useReplace: boolean = false) => {
     const session = { username: user.username, role: user.role, fullName: user.fullName };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-    window.dispatchEvent(new CustomEvent('authChange'));
-    toast({ title: `Signed In (${user.role})`, description: `Welcome back, ${user.fullName || user.username}!` });
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+      window.dispatchEvent(new CustomEvent('authChange')); // Crucial for layout update
+      toast({ title: `Signed In (${user.role})`, description: `Welcome back, ${user.fullName || user.username}!` });
 
-    let redirectPath = '/dashboard';
-    switch (user.role) {
-      case 'doctor': redirectPath = '/doctor-dashboard'; break;
-      case 'hospital': redirectPath = '/hospital-dashboard'; break;
-      case 'admin': redirectPath = '/admin-dashboard'; break;
-    }
-    if (useReplace) {
-      router.replace(redirectPath);
-    } else {
-      router.push(redirectPath);
+      let redirectPath = '/dashboard';
+      switch (user.role) {
+        case 'doctor': redirectPath = '/doctor-dashboard'; break;
+        case 'hospital': redirectPath = '/hospital-dashboard'; break;
+        case 'admin': redirectPath = '/admin-dashboard'; break;
+      }
+
+      if (useReplace) {
+        router.replace(redirectPath);
+      } else {
+        router.push(redirectPath);
+      }
+    } catch (error) {
+      console.error("Error during login navigation or localStorage set:", error);
+      toast({ variant: "destructive", title: "Login Error", description: "Could not establish session." });
     }
   };
 
@@ -185,15 +199,22 @@ export default function LoginPage() {
   const simulateLogin = (role: UserRole, simulatedUsername: string, simulatedFullName?: string) => {
     const mockUser: StoredUser = {
       username: simulatedUsername,
-      passwordHash: 'mockPassword', // Not used for direct validation here
+      passwordHash: 'mockPassword', // Not used for direct validation here for this quick button
       role: role,
       fullName: simulatedFullName || simulatedUsername,
       email: `${simulatedUsername.toLowerCase().replace(/\s+/g, '.')}@example.com`
     };
+    
+    // Ensure this mock user exists for consistency, or add them
     const storedUsers = getStoredUsers();
-    if (!storedUsers.find(u => u.username === mockUser.username && u.role === mockUser.role)) {
-      saveStoredUsers([...storedUsers, mockUser]);
+    const existingUser = storedUsers.find(u => u.username === mockUser.username && u.role === mockUser.role);
+    if (!existingUser) {
+      // For this simulation, we might want to auto-register them if they don't exist
+      // to make the button always work for testing.
+      // Or, assume they are pre-registered. For simplicity, let's add them if not present.
+      saveStoredUsers([...storedUsers, { ...mockUser, passwordHash: `mockHash_password` }]); // Add with a mock hash
     }
+    
     performLoginNavigation(mockUser); // Use push for these simulated convenience logins
   };
 
@@ -223,7 +244,7 @@ export default function LoginPage() {
             HealthWise AI
           </CardTitle>
           <CardDescription>
-            {view === 'signIn' ? 'Sign in to your account' : 'Create your account'}
+            {view === 'signIn' ? 'Sign in to your account' : 'Create your HealthWise AI account'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -273,6 +294,7 @@ export default function LoginPage() {
                     <SelectContent>
                       <SelectItem value="patient">Patient</SelectItem>
                       <SelectItem value="doctor">Doctor</SelectItem>
+                      {/* Hospital and Admin roles typically wouldn't self-register like this */}
                     </SelectContent>
                   </Select>
                 </div>
@@ -291,30 +313,29 @@ export default function LoginPage() {
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">
-                Or
+                Or try a simulated role
               </span>
             </div>
           </div>
           <div className="space-y-2">
-             {/* Keep these using router.push for simple role testing */}
             <Button
               onClick={() => simulateLogin('doctor', 'dr_simulate', 'Dr. Simulate')}
               variant="outline"
-              className="w-full text-lg py-6"
+              className="w-full text-base py-5"
             >
               <Shield className="mr-2 h-5 w-5" /> Sign in as Doctor (Simulated)
             </Button>
             <Button
               onClick={() => simulateLogin('hospital', 'city_hospital_admin', 'City Hospital Admin')}
               variant="outline"
-              className="w-full text-lg py-6"
+              className="w-full text-base py-5"
             >
               <HospitalIcon className="mr-2 h-5 w-5" /> Sign in as Hospital (Simulated)
             </Button>
             <Button
               onClick={() => simulateLogin('admin', 'platform_admin', 'Platform Admin')}
               variant="outline"
-              className="w-full text-lg py-6"
+              className="w-full text-base py-5"
             >
               <UserCog className="mr-2 h-5 w-5" /> Sign in as Admin (Simulated)
             </Button>
@@ -327,7 +348,7 @@ export default function LoginPage() {
             </Button>
           )}
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            This is a simulated login/signup system.
+            This is a simulated login/signup system using localStorage.
           </p>
         </CardFooter>
       </Card>
