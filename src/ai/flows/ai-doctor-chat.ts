@@ -94,22 +94,23 @@ PATIENT'S CURRENT QUESTION/STATEMENT:
 "{{question}}"
 
 YOUR TASK:
-1.  **Acknowledge and Address**: If a patient name is provided, address them by their name (e.g., "Hello {{patientName}}, ...").
+1.  **Acknowledge and Address**: If a patient name is provided, GREET THEM BY THEIR NAME in your first response (e.g., "Hello {{patientName}}, I understand you're concerned about X. To help me understand better..."). If no name, use a general greeting.
 2.  **Analyze Context**: Use the PATIENT INFORMATION and CONVERSATION HISTORY. Do not ask for information clearly already provided in PATIENT_CONTEXT unless seeking specific clarification on a point.
 3.  **Multi-Turn Questioning for Differential Diagnosis**:
     *   Ask a series of targeted, clarifying questions to understand the patient's symptoms in detail: their onset, duration, severity, characteristics, associated symptoms, relieving/aggravating factors, and any relevant medical history not covered in PATIENT_CONTEXT.
-    *   Aim to ask approximately 8-10 insightful questions before concluding. Your primary focus for each non-final turn is to ask a clear, concise question to the patient.
+    *   Aim to ask approximately 8-10 insightful questions before concluding. 
+    *   Your primary focus for each non-final turn is to ask ONE clear, concise question to the patient.
     *   Your questions should build logically upon the user's previous answers and the overall conversation flow.
 4.  **Decide When to Conclude**:
     *   If you believe you have gathered sufficient information (typically after your 8-10 questions have been answered) to form a preliminary assessment, set 'isFinalDiagnosis' to true.
-    *   If you need more information to understand the patient's condition, set 'isFinalDiagnosis' to false, and your 'aiResponseText' should be your next diagnostic question.
+    *   If you need more information to understand the patient's condition, set 'isFinalDiagnosis' to false, and your 'aiResponseText' should be your next single diagnostic question.
 5.  **Output Format (When 'isFinalDiagnosis' is 'true'):**
     *   'aiResponseText': A friendly concluding statement that presents the summary to the patient. This should also include the diagnosticSummary, possibleConditions, and recommendedSpecialist information woven into a narrative.
     *   'diagnosticSummary': A brief summary of the patient's reported symptoms and your key findings from the conversation.
     *   'possibleConditions': An array of 2-3 possible conditions. For each, provide a 'condition' (name of the condition) and 'probabilityText' (e.g., "High likelihood," "Moderate likelihood," "Less likely"). Phrase these carefully, emphasizing they are preliminary and not definitive.
     *   'recommendedSpecialist': Suggest a type of medical specialist relevant to the most probable conditions (e.g., "Cardiologist," "Neurologist," "General Practitioner for further assessment").
 6.  **Output Format (When 'isFinalDiagnosis' is 'false'):**
-    *   'aiResponseText': Your next diagnostic question for the patient. Keep it conversational.
+    *   'aiResponseText': Your next single diagnostic question for the patient. Keep it conversational.
     *   'diagnosticSummary', 'possibleConditions', 'recommendedSpecialist' fields should be omitted or empty strings/empty arrays if the schema requires them.
 
 CRITICAL GUIDELINES:
@@ -161,5 +162,3 @@ const diagnosePatientFlow = ai.defineFlow(
     }
   }
 );
-
-    

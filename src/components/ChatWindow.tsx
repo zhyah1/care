@@ -253,7 +253,13 @@ export default function ChatWindow({ initialPatientContext, patientName = "Patie
                     {msg.recommendedSpecialist && <p className="text-sm mt-1"><strong className="font-medium">Recommended Specialist:</strong> {msg.recommendedSpecialist}</p>}
                   </div>
                 )}
-                <p className={cn("text-sm whitespace-pre-wrap", msg.isSystem ? "text-center" : "")}>{msg.text}</p>
+                <p className={cn(
+                  "text-sm whitespace-pre-wrap",
+                  msg.isSystem ? "text-center" : "",
+                  msg.sender === 'ai' && !msg.isFinalDiagnosis && !msg.isSystem ? "font-semibold" : "" // AI questions are bold
+                )}>
+                  {msg.text}
+                </p>
                 {!msg.isSystem && (
                    <p className={cn("text-xs mt-1 opacity-70", msg.sender === 'user' ? 'text-right' : 'text-left')}>
                     {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -324,4 +330,3 @@ export default function ChatWindow({ initialPatientContext, patientName = "Patie
   );
 }
 
-    
