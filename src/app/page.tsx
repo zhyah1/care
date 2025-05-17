@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot, Rocket } from 'lucide-react';
+import { ArrowRight, Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot, Rocket, LogIn, UserPlus } from 'lucide-react';
 
 const features = [
   { name: 'Preconsultation', href: '/preconsultation', icon: Stethoscope, description: 'Prepare for your doctor visit.' },
@@ -26,13 +26,20 @@ export default function LandingPage() {
             Welcome to HealthWise AI
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
-            Reimagining Healthcare with AI-Powered Virtual Consultations and Intelligent Health Management.
+            Empowering Your Health Journey with Intelligent Tools and Virtual Consultations.
           </p>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg">
-            <Link href="/dashboard">
-              Explore Dashboard <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
-          </Button>
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg w-full sm:w-auto">
+              <Link href="/login">
+                <LogIn className="mr-2 h-5 w-5" /> Login
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent/10 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg w-full sm:w-auto">
+              <Link href="/login?view=signup">
+                <UserPlus className="mr-2 h-5 w-5" /> Sign Up
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
