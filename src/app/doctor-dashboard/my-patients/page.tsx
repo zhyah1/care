@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Users, User, FileText, MessageSquare, Stethoscope, CalendarDays, Phone, Mail, MapPin, BadgeAlert, Activity, Pill } from "lucide-react";
+import { Users, User, FileText, MessageSquare, Stethoscope, CalendarDays, Phone, Mail, MapPin, BadgeAlert, Activity, Pill, Lightbulb } from "lucide-react";
 import Image from 'next/image';
 
 interface PatientInteraction {
@@ -18,8 +18,19 @@ interface PatientInteraction {
   doctorNotes?: string; 
 }
 
+interface PossibleCondition {
+  condition: string;
+  probabilityText: string;
+}
+
+interface AiPreconsultationOutput {
+  diagnosticSummary: string;
+  possibleConditions: PossibleCondition[];
+  recommendedSpecialist?: string;
+}
+
 interface PatientCaseFile {
-  aiSummary: string;
+  aiPreconsultationOutput: AiPreconsultationOutput | null;
   previousInteractions: PatientInteraction[];
 }
 
@@ -63,11 +74,18 @@ const mockPatients: DoctorPatientListItem[] = [
       ],
     },
     caseFile: {
-      aiSummary: "Alice presents with recurrent migraines, often triggered by stress and weather changes. Seasonal allergies exacerbate sinus-related headaches. Overall responsive to current medication regimen, but lifestyle adjustments for stress management are recommended. Consider follow-up if migraine frequency increases beyond 2-3 times a month.",
+      aiPreconsultationOutput: {
+        diagnosticSummary: "Patient reported frequent headaches, particularly in stressful situations and with weather changes. Symptoms include throbbing pain, sensitivity to light, and occasional nausea. Allergy symptoms (sneezing, itchy eyes) seem to worsen headaches.",
+        possibleConditions: [
+          { condition: "Migraine with aura", probabilityText: "High likelihood" },
+          { condition: "Tension Headache", probabilityText: "Moderate likelihood" },
+          { condition: "Sinus Headache (secondary to allergies)", probabilityText: "Possible" }
+        ],
+        recommendedSpecialist: "Neurologist or ENT specialist if sinus involvement is high."
+      },
       previousInteractions: [
         { id: "inter-1-1", date: "2024-07-15", interactionType: "Consultation", summary: "Discussed migraine patterns and allergy symptoms.", doctorNotes: "Prescribed Sumatriptan for acute migraine attacks. Advised on trigger avoidance." },
         { id: "inter-1-2", date: "2024-04-02", interactionType: "Follow-up", summary: "Checked effectiveness of Loratadine for allergies.", doctorNotes: "Patient reports good control of allergy symptoms. Migraines still present but manageable." },
-        { id: "inter-1-3", date: "2024-01-10", interactionType: "Lab Review", summary: "Reviewed routine blood work - all clear.", doctorNotes: "No significant findings. Continue current management." },
       ],
     },
   },
@@ -91,7 +109,15 @@ const mockPatients: DoctorPatientListItem[] = [
       ],
     },
     caseFile: {
-      aiSummary: "Robert is managing chronic conditions (Hypertension, Type 2 Diabetes) with medication. Recent A1c levels indicate good glycemic control. Blood pressure readings are stable. Emphasized importance of continued diet and exercise. Regular monitoring for complications recommended.",
+      aiPreconsultationOutput: {
+        diagnosticSummary: "Patient mentioned occasional dizziness and fatigue, particularly in the afternoons. He also reported increased thirst and frequent urination over the past few weeks. Denies chest pain or shortness of breath.",
+        possibleConditions: [
+          { condition: "Poorly controlled Type 2 Diabetes", probabilityText: "High likelihood" },
+          { condition: "Medication side effects (Metformin/Lisinopril)", probabilityText: "Possible" },
+          { condition: "Dehydration", probabilityText: "Less likely as primary cause" }
+        ],
+        recommendedSpecialist: "Endocrinologist (if primary care cannot manage diabetes effectively)"
+      },
       previousInteractions: [
         { id: "inter-2-1", date: "2024-06-20", interactionType: "Consultation", summary: "Routine check-up for hypertension and diabetes.", doctorNotes: "BP: 130/80. A1c: 6.8%. Advised on medication adherence and lifestyle." },
         { id: "inter-2-2", date: "2023-12-15", interactionType: "Message", summary: "Patient reported concerns about medication side effects.", doctorNotes: "Addressed concerns, no changes to medication needed at this time." },
@@ -115,7 +141,15 @@ const mockPatients: DoctorPatientListItem[] = [
       currentMedications: [{ name: "Albuterol Inhaler", dosage: "as needed" }],
     },
     caseFile: {
-      aiSummary: "Charlie has mild intermittent asthma, well-controlled with an albuterol inhaler for occasional symptoms. Peanut allergy requires strict avoidance and carrying an EpiPen. Annual asthma review recommended. Recent check-up showed good lung function.",
+      aiPreconsultationOutput: {
+        diagnosticSummary: "Patient reported recent episodes of mild wheezing and shortness of breath after light exercise (playing fetch with his dog). Symptoms resolve with his albuterol inhaler. No recent colds or other triggers identified. Mentioned a new pet cat in the household.",
+        possibleConditions: [
+          { condition: "Asthma exacerbation (potentially triggered by new allergen - cat)", probabilityText: "High likelihood" },
+          { condition: "Exercise-induced bronchoconstriction", probabilityText: "Moderate likelihood" },
+          { condition: "Incorrect inhaler technique", probabilityText: "Possible" }
+        ],
+        recommendedSpecialist: "Allergist/Immunologist or Pulmonologist if symptoms persist/worsen"
+      },
       previousInteractions: [
         { id: "inter-3-1", date: "2024-08-01", interactionType: "Consultation", summary: "Annual asthma check-up. Peanut allergy management discussed.", doctorNotes: "Lung function normal. Reinforced EpiPen usage. Flu shot administered." },
         { id: "inter-3-2", date: "2023-09-10", interactionType: "Follow-up", summary: "Follow-up after a minor asthma exacerbation.", doctorNotes: "Symptoms resolved. Reviewed inhaler technique." },
@@ -134,14 +168,12 @@ export default function MyPatientsPage() {
           <Users className="h-8 w-8 text-primary" />
           My Patients
         </h1>
-        {/* Placeholder for Add Patient button or search */}
         <Button variant="outline">
            Filter / Search Patients
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Patient List Column */}
         <div className="md:col-span-1">
           <Card className="shadow-lg h-full">
             <CardHeader>
@@ -149,7 +181,7 @@ export default function MyPatientsPage() {
               <CardDescription>Select a patient to view their details.</CardDescription>
             </CardHeader>
             <CardContent>
-              <ScrollArea className="h-[calc(100vh-18rem)] pr-3"> {/* Adjust height as needed */}
+              <ScrollArea className="h-[calc(100vh-18rem)] pr-3">
                 <div className="space-y-3">
                   {mockPatients.map((patient) => (
                     <Card 
@@ -177,9 +209,8 @@ export default function MyPatientsPage() {
           </Card>
         </div>
 
-        {/* Patient Details Column */}
         <div className="md:col-span-2">
-          <Card className="shadow-lg min-h-[calc(100vh-10rem)]"> {/* Ensure it takes enough height */}
+          <Card className="shadow-lg min-h-[calc(100vh-10rem)]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 {selectedPatient ? (
@@ -198,9 +229,8 @@ export default function MyPatientsPage() {
             </CardHeader>
             <CardContent>
               {selectedPatient ? (
-                <ScrollArea className="h-[calc(100vh-18rem)] pr-3"> {/* Adjust height */}
+                <ScrollArea className="h-[calc(100vh-18rem)] pr-3">
                   <div className="space-y-6">
-                    {/* Profile Section */}
                     <section>
                       <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2"><User className="text-primary h-5 w-5" />Patient Profile</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm pl-2">
@@ -239,15 +269,41 @@ export default function MyPatientsPage() {
 
                     <Separator />
 
-                    {/* AI Case Summary Section */}
                     <section>
-                      <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2"><FileText className="text-primary h-5 w-5" />AI Case Summary</h3>
-                      <p className="text-sm text-muted-foreground bg-accent/10 p-3 rounded-md shadow-sm whitespace-pre-wrap">{selectedPatient.caseFile.aiSummary}</p>
+                      <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2"><Lightbulb className="text-primary h-5 w-5" />AI Pre-consultation Summary</h3>
+                      {selectedPatient.caseFile.aiPreconsultationOutput ? (
+                        <div className="text-sm text-muted-foreground bg-accent/10 p-3 rounded-md shadow-sm space-y-2">
+                          <div>
+                            <h4 className="font-semibold text-foreground/90">Diagnostic Summary:</h4>
+                            <p className="whitespace-pre-wrap">{selectedPatient.caseFile.aiPreconsultationOutput.diagnosticSummary}</p>
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-foreground/90">Possible Conditions (Preliminary):</h4>
+                            {selectedPatient.caseFile.aiPreconsultationOutput.possibleConditions.length > 0 ? (
+                              <ul className="list-disc list-inside pl-4">
+                                {selectedPatient.caseFile.aiPreconsultationOutput.possibleConditions.map((item, index) => (
+                                  <li key={index}>{item.condition} <span className="italic text-muted-foreground/80">({item.probabilityText})</span></li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p>No specific conditions highlighted by AI.</p>
+                            )}
+                          </div>
+                          {selectedPatient.caseFile.aiPreconsultationOutput.recommendedSpecialist && (
+                            <div>
+                                <h4 className="font-semibold text-foreground/90">Recommended Specialist:</h4>
+                                <p>{selectedPatient.caseFile.aiPreconsultationOutput.recommendedSpecialist}</p>
+                            </div>
+                          )}
+                           <p className="text-xs italic mt-3 pt-2 border-t border-muted-foreground/20">Disclaimer: This AI summary is for informational purposes and not a substitute for professional medical judgment. Always correlate with clinical findings.</p>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground italic">No AI pre-consultation summary available for this patient.</p>
+                      )}
                     </section>
 
                     <Separator />
 
-                    {/* Previous Interactions Section */}
                     <section>
                       <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2"><MessageSquare className="text-primary h-5 w-5" />Previous Interactions</h3>
                       <div className="space-y-4">
@@ -293,5 +349,3 @@ export default function MyPatientsPage() {
     </div>
   );
 }
-
-    
