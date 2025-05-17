@@ -28,6 +28,7 @@ const geistMono = Geist_Mono({
 });
 
 const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
+const SESSION_STORAGE_KEY = 'currentUserSession';
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
 export default function RootLayout({
@@ -39,8 +40,38 @@ export default function RootLayout({
   const [currentUserName, setCurrentUserName] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
-  const [platformName, setPlatformNameState] = useState(DEFAULT_PLATFORM_NAME); // Local state for platform name
+  const [platformName, setPlatformNameState] = useState(DEFAULT_PLATFORM_NAME);
   const pathname = usePathname();
+
+  const updateAuthStatus = useCallback(() => {
+    setIsLoading(true); // Set loading true at the start of an auth update
+    try {
+      const sessionString = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (sessionString) {
+        const session = JSON.parse(sessionString);
+        // Ensure session is an object and has a role property
+        if (session && typeof session === 'object' && session.role) {
+          setCurrentUserRole(session.role);
+          setCurrentUserName(session.fullName || session.username || null);
+        } else {
+          // Invalid or incomplete session data
+          setCurrentUserRole(null);
+          setCurrentUserName(null);
+          localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up invalid session
+        }
+      } else {
+        // No session data
+        setCurrentUserRole(null);
+        setCurrentUserName(null);
+      }
+    } catch (error) {
+      console.error("Error reading/parsing currentUserSession from localStorage:", error);
+      setCurrentUserRole(null);
+      setCurrentUserName(null);
+      localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up potentially corrupted session
+    }
+    setIsLoading(false); // Set loading false after auth status is determined
+  }, []); // Empty dependency array for useCallback as setters are stable
 
   const updatePlatformSettings = useCallback(() => {
     try {
@@ -58,36 +89,12 @@ export default function RootLayout({
       setIsMaintenanceMode(false);
       setPlatformNameState(DEFAULT_PLATFORM_NAME);
     }
-  }, []);
-
-  const updateAuthStatus = useCallback(() => {
-    setIsLoading(true);
-    try {
-      const sessionString = localStorage.getItem('currentUserSession');
-      if (sessionString) {
-        const session = JSON.parse(sessionString);
-        if (session && typeof session === 'object' && session.role) {
-          setCurrentUserRole(session.role);
-          setCurrentUserName(session.fullName || session.username || null);
-        } else {
-          setCurrentUserRole(null);
-          setCurrentUserName(null);
-        }
-      } else {
-        setCurrentUserRole(null);
-        setCurrentUserName(null);
-      }
-    } catch (error) {
-      console.error("Error reading/parsing currentUserSession from localStorage:", error);
-      setCurrentUserRole(null);
-      setCurrentUserName(null);
-    }
-    updatePlatformSettings(); // Also check maintenance mode and platform name
-    setIsLoading(false);
-  }, [updatePlatformSettings]);
+  }, []); // Empty dependency array
 
   useEffect(() => {
+    // Initial check on mount
     updateAuthStatus();
+    updatePlatformSettings();
 
     const handleAuthChange = () => {
       updateAuthStatus();
@@ -95,9 +102,10 @@ export default function RootLayout({
     const handleSettingsChange = () => {
       updatePlatformSettings();
     };
-
+    
+    // This listener handles changes made in other tabs/windows
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'currentUserSession') {
+      if (event.key === SESSION_STORAGE_KEY) {
         updateAuthStatus();
       }
       if (event.key === PLATFORM_SETTINGS_KEY) {
@@ -115,15 +123,17 @@ export default function RootLayout({
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [updateAuthStatus, updatePlatformSettings]);
-
+  
+  // Re-check auth on pathname change as an additional measure
   useEffect(() => {
     updateAuthStatus();
   }, [pathname, updateAuthStatus]);
 
+
   if (isLoading) {
     return (
       <html lang="en" suppressHydrationWarning key="loading-html-wrapper">
-        <head><title>HealthWise AI - Loading...</title></head>
+        <head><title>{platformName} - Loading...</title></head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <div className="flex flex-col items-center justify-center min-h-screen p-4 space-y-4">
             <Skeleton className="h-12 w-1/2" />
@@ -160,7 +170,7 @@ export default function RootLayout({
     );
   }
 
-  if (!currentUserRole && !isLoading) {
+  if (!currentUserRole && !isLoading) { // Check isLoading here to prevent flash of login page
     return (
       <html lang="en" suppressHydrationWarning key="unauthenticated-html-wrapper">
         <head><title>{platformName} - Welcome</title></head>
@@ -223,3 +233,4 @@ const Link = ({ href, children, className }: { href: string; children: React.Rea
     <a className={className}>{children}</a>
   </NextLink>
 );
+
