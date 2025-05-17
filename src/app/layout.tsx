@@ -1,7 +1,7 @@
 
-'use client'; // Changed to client component to use AuthContext and localStorage
+'use client';
 
-import type { Metadata } from 'next'; // Still can import for types if needed elsewhere
+import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
@@ -12,7 +12,6 @@ import HospitalSidebarContent from '@/components/layout/HospitalSidebarContent';
 import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -32,27 +31,25 @@ const geistMono = Geist_Mono({
 //   description: 'Empowering Patients with Intelligent Health Management',
 // };
 
-function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading: authLoading } = useAuth();
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
-  const [isAuthenticating, setIsAuthenticating] = useState(true);
-
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (user) {
-        const storedRole = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
-        setCurrentUserRole(storedRole || 'patient'); // Default to patient if role not found but user exists
-      } else {
-        setCurrentUserRole(null);
-        localStorage.removeItem('userRole'); // Clean up role if user is not authenticated
-      }
-      setIsAuthenticating(false);
+    const role = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
+    if (role) {
+      setCurrentUserRole(role);
+    } else {
+      setCurrentUserRole(null); 
     }
-  }, [user, authLoading]);
+    setIsLoading(false);
+  }, []);
 
-  if (isAuthenticating) {
-     // Basic full-page loading skeleton
+  if (isLoading) {
     return (
       <html lang="en" suppressHydrationWarning>
         <head><title>HealthWise AI - Loading...</title></head>
@@ -69,7 +66,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   let SidebarContentComponent;
-  if (user && currentUserRole) {
+  if (currentUserRole) { 
     switch (currentUserRole) {
       case 'doctor':
         SidebarContentComponent = DoctorSidebarContent;
@@ -87,9 +84,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (!user || !currentUserRole) {
-    // Render a simpler layout for unauthenticated users (e.g., login page)
-    // The children here will be the login page itself.
+  if (!currentUserRole) { 
     return (
       <html lang="en" suppressHydrationWarning>
         <head><title>HealthWise AI - Login</title></head>
@@ -101,7 +96,6 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Render the main application layout for authenticated users
   return (
     <html lang="en" suppressHydrationWarning>
       <head><title>HealthWise AI - {currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)}</title></head>
@@ -122,18 +116,5 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <Toaster />
       </body>
     </html>
-  );
-}
-
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <AuthProvider>
-      <AppLayout>{children}</AppLayout>
-    </AuthProvider>
   );
 }
