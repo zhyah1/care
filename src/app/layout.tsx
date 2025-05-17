@@ -12,9 +12,9 @@ import HospitalSidebarContent from '@/components/layout/HospitalSidebarContent';
 import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react'; // Import useCallback
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePathname } from 'next/navigation'; // Import usePathname
+import { usePathname } from 'next/navigation';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -33,54 +33,48 @@ export default function RootLayout({
 }>) {
   const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const pathname = usePathname(); // Get current pathname
+  const pathname = usePathname();
 
-  const updateAuthStatus = () => {
+  const updateAuthStatus = useCallback(() => {
     try {
       const role = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
       if (role) {
         setCurrentUserRole(role);
       } else {
-        setCurrentUserRole(null); 
+        setCurrentUserRole(null);
       }
     } catch (error) {
       console.error("Error reading userRole from localStorage:", error);
-      setCurrentUserRole(null); // Default to unauthenticated if localStorage fails
+      setCurrentUserRole(null);
     }
     setIsLoading(false);
-  };
-  
+  }, [setCurrentUserRole, setIsLoading]); // Dependencies for useCallback
+
   useEffect(() => {
-    updateAuthStatus(); // Initial check
+    updateAuthStatus(); // Initial check on mount
 
     const handleAuthChange = () => {
       updateAuthStatus();
     };
 
-    window.addEventListener('authChange', handleAuthChange);
-    // Also listen for direct localStorage changes (e.g., from other tabs, though less common in SPA-like behavior)
-    window.addEventListener('storage', (event) => {
+    const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'userRole') {
         updateAuthStatus();
       }
-    });
+    };
+
+    window.addEventListener('authChange', handleAuthChange);
+    window.addEventListener('storage', handleStorageChange);
 
     return () => {
       window.removeEventListener('authChange', handleAuthChange);
-      window.removeEventListener('storage', (event) => {
-         if (event.key === 'userRole') {
-            updateAuthStatus();
-         }
-      });
+      window.removeEventListener('storage', handleStorageChange);
     };
-  }, []); // Removed pathname from dependency array as custom event handles updates
+  }, [updateAuthStatus]); // updateAuthStatus is now a dependency
 
-  // Re-check on pathname change, useful if 'authChange' event isn't always reliable
-  // or if direct navigation to login/dashboard should force re-evaluation
   useEffect(() => {
     updateAuthStatus();
-  }, [pathname]);
-
+  }, [pathname, updateAuthStatus]); // also depends on updateAuthStatus
 
   if (isLoading) {
     return (
@@ -99,7 +93,7 @@ export default function RootLayout({
   }
 
   let SidebarContentComponent;
-  if (currentUserRole) { 
+  if (currentUserRole) {
     switch (currentUserRole) {
       case 'doctor':
         SidebarContentComponent = DoctorSidebarContent;
@@ -108,6 +102,7 @@ export default function RootLayout({
         SidebarContentComponent = HospitalSidebarContent;
         break;
       case 'admin':
+        AdminSidebarContent; // This was missing the assignment
         SidebarContentComponent = AdminSidebarContent;
         break;
       case 'patient':
@@ -117,7 +112,7 @@ export default function RootLayout({
     }
   }
 
-  if (!currentUserRole) { 
+  if (!currentUserRole) {
     return (
       <html lang="en" suppressHydrationWarning>
         <head><title>HealthWise AI - Login</title></head>
