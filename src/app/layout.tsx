@@ -13,9 +13,9 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePathname } from 'next/navigation'; // Keep for potential future use, but primary trigger is events
+import { usePathname } from 'next/navigation';
 import { Shield } from 'lucide-react';
-import NextLink from 'next/link'; // Keep NextLink for the maintenance page Link component
+import NextLink from 'next/link';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -31,36 +31,36 @@ const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
 const SESSION_STORAGE_KEY = 'currentUserSession';
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
+type UserRole = 'patient' | 'doctor' | 'hospital' | 'admin';
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<UserRole | null>(null);
   const [currentUserName, setCurrentUserName] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // Start as true until initial check
+  const [isLoading, setIsLoading] = useState(true);
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
   const [platformName, setPlatformNameState] = useState(DEFAULT_PLATFORM_NAME);
-  const pathname = usePathname(); // For maintenance mode admin route check
+  const pathname = usePathname();
 
   const updateAuthStatus = useCallback(() => {
-    setIsLoading(true); // Set loading true at the start of an auth update
+    setIsLoading(true);
     try {
       const sessionString = localStorage.getItem(SESSION_STORAGE_KEY);
       if (sessionString) {
         const session = JSON.parse(sessionString);
         // Robust check for valid session and role
         if (session && typeof session === 'object' && session.role) {
-          setCurrentUserRole(session.role);
-          setCurrentUserName(session.fullName || session.username || null); // Use fullName if available
+          setCurrentUserRole(session.role as UserRole);
+          setCurrentUserName(session.fullName || session.username || null);
         } else {
-          // Invalid or incomplete session data
           setCurrentUserRole(null);
           setCurrentUserName(null);
           localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up invalid session
         }
       } else {
-        // No session data
         setCurrentUserRole(null);
         setCurrentUserName(null);
       }
@@ -70,8 +70,8 @@ export default function RootLayout({
       setCurrentUserName(null);
       localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up potentially corrupted session
     }
-    setIsLoading(false); // Set loading false after auth status is determined
-  }, []); // Empty dependency array for useCallback as setters are stable
+    setIsLoading(false);
+  }, []);
 
   const updatePlatformSettings = useCallback(() => {
     try {
@@ -81,47 +81,43 @@ export default function RootLayout({
         setIsMaintenanceMode(settings.maintenanceMode || false);
         setPlatformNameState(settings.platformName || DEFAULT_PLATFORM_NAME);
       } else {
-        // Default if no settings found
         setIsMaintenanceMode(false);
         setPlatformNameState(DEFAULT_PLATFORM_NAME);
       }
     } catch (error) {
       console.error("Error reading platform settings from localStorage:", error);
-      // Fallback to defaults on error
       setIsMaintenanceMode(false);
       setPlatformNameState(DEFAULT_PLATFORM_NAME);
     }
-  }, []); // Empty dependency array
+  }, []);
 
   useEffect(() => {
-    // Initial checks on mount
     updateAuthStatus();
     updatePlatformSettings();
 
-    // Event listeners for auth and settings changes
     const handleAuthChange = () => updateAuthStatus();
     const handleSettingsChange = () => updatePlatformSettings();
-    
-    // This listener handles changes made in other tabs/windows for session and settings
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === SESSION_STORAGE_KEY) {
-        updateAuthStatus();
-      }
-      if (event.key === PLATFORM_SETTINGS_KEY) {
-        updatePlatformSettings();
-      }
+    const handleStorageEvent = (event: StorageEvent) => {
+      if (event.key === SESSION_STORAGE_KEY) updateAuthStatus();
+      if (event.key === PLATFORM_SETTINGS_KEY) updatePlatformSettings();
     };
 
-    window.addEventListener('authChange', handleAuthChange); // Custom event from login/logout
-    window.addEventListener('settingsChange', handleSettingsChange); // Custom event from settings page
-    window.addEventListener('storage', handleStorageChange); // Native event for cross-tab sync
+    window.addEventListener('authChange', handleAuthChange);
+    window.addEventListener('settingsChange', handleSettingsChange);
+    window.addEventListener('storage', handleStorageEvent);
 
     return () => {
       window.removeEventListener('authChange', handleAuthChange);
       window.removeEventListener('settingsChange', handleSettingsChange);
-      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('storage', handleStorageEvent);
     };
-  }, [updateAuthStatus, updatePlatformSettings]); // Dependencies are stable callbacks
+  }, [updateAuthStatus, updatePlatformSettings]);
+
+  useEffect(() => {
+    // Re-check auth status on navigation, e.g., if user hits back/forward to login page
+    // This can help if the authChange event is missed or if state gets out of sync
+    updateAuthStatus();
+  }, [pathname, updateAuthStatus]);
   
 
   if (isLoading) {
@@ -142,7 +138,6 @@ export default function RootLayout({
 
   const isAdminRoute = pathname.startsWith('/admin-dashboard');
   if (isMaintenanceMode && currentUserRole !== 'admin' && !isAdminRoute) {
-    // This key will change if maintenance mode toggles or admin logs in/out
     const maintenanceKey = `maintenance-${isMaintenanceMode}-${currentUserRole === 'admin'}`;
     return (
       <html lang="en" suppressHydrationWarning key={maintenanceKey}>
@@ -154,7 +149,7 @@ export default function RootLayout({
             <p className="text-lg text-muted-foreground mb-8">
               {platformName} is currently undergoing scheduled maintenance. We'll be back shortly!
             </p>
-            {currentUserRole === 'admin' && ( // Show link only if admin happens to hit this page
+            {currentUserRole === 'admin' && (
                 <Link href="/admin-dashboard/platform-settings" className="text-sm text-accent hover:underline">
                     Go to Admin Settings to disable Maintenance Mode
                 </Link>
@@ -166,21 +161,19 @@ export default function RootLayout({
     );
   }
 
-  // Unauthenticated view (login page, etc.)
   if (!currentUserRole && !isLoading) { 
+    const unauthKey = `unauthenticated-${pathname}`; // Key changes on path to help re-renders if needed
     return (
-      <html lang="en" suppressHydrationWarning key="unauthenticated-html-wrapper">
+      <html lang="en" suppressHydrationWarning key={unauthKey}>
         <head><title>{platformName} - Welcome</title></head>
-        {/* Using body key to ensure full re-render if it was previously authenticated */}
         <body key="unauthenticated-body-wrapper" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
-          {children} {/* This will render page.tsx (landing) or login.tsx */}
+          {children}
         </body>
       </html>
     );
   }
   
-  // Authenticated view
   let SidebarContentComponent;
   if (currentUserRole) {
     switch (currentUserRole) {
@@ -199,10 +192,11 @@ export default function RootLayout({
         break;
     }
   } else {
-    // Fallback: Should not be reached if !currentUserRole && !isLoading handles unauth view
-    // but as a safeguard, render children in a simple body.
+     // Fallback: Should not be reached if !currentUserRole && !isLoading handles unauth view
+     // but as a safeguard, render children in a simple body.
+     const fallbackKey = `fallback-unauth-${pathname}`;
      return (
-      <html lang="en" suppressHydrationWarning key="fallback-unauthenticated-html-wrapper">
+      <html lang="en" suppressHydrationWarning key={fallbackKey}>
         <head><title>{platformName} - Error</title></head>
         <body key="fallback-unauthenticated-body-wrapper" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
@@ -213,19 +207,18 @@ export default function RootLayout({
   }
   
   return (
-    // Key changes when role changes to force re-mount of authenticated view
-    <html lang="en" suppressHydrationWarning key={currentUserRole || 'authenticated-html-wrapper'}>
+    <html lang="en" suppressHydrationWarning key={`authenticated-${currentUserRole}-${pathname}`}>
       <head><title>{platformName} - {currentUserRole ? `${currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)} Portal` : 'Platform'}</title></head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
-        <SidebarProvider defaultOpen={true} key={`${currentUserRole}-sidebar-provider`}> {/* Key for SidebarProvider too */}
+        <SidebarProvider defaultOpen={true} key={`${currentUserRole}-sidebar-provider`}>
           <div className="flex min-h-screen w-full bg-background">
             {SidebarContentComponent && (
               <Sidebar className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
-                <SidebarContentComponent />
+                <SidebarContentComponent key={`sidebar-content-${currentUserRole}`} />
               </Sidebar>
             )}
             <SidebarInset className="flex flex-col flex-1">
-              <SiteHeader userName={currentUserName} userRole={currentUserRole} />
+              <SiteHeader key={`site-header-${currentUserRole}-${currentUserName}`} userName={currentUserName} userRole={currentUserRole} />
               <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
                 {children}
               </main>
