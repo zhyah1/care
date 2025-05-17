@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, Users, UserPlus, AlertTriangle, Server, Clock, Activity, PieChart as PieChartIcon } from "lucide-react";
+import { BarChart3, Users, UserPlus, AlertTriangle, Server, Clock, Activity, PieChart as PieChartIcon, CheckCircle, XCircle, Info } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 
 // Mock data for User Registrations
@@ -42,6 +42,44 @@ const kpiStats = [
   { title: "API Error Rate", value: "0.15%", icon: AlertTriangle, trend: "Stable" },
   { title: "Server Uptime", value: "99.98%", icon: Server, trend: "Last 30 days" },
 ];
+
+interface SystemLogEntry {
+  id: string;
+  timestamp: string;
+  level: 'INFO' | 'WARN' | 'ERROR' | 'OK';
+  message: string;
+  service: string;
+}
+
+const mockSystemLogs: SystemLogEntry[] = [
+    { id: "log1", timestamp: "10:35:12 AM", level: "OK", service: "AuthService", message: "User 'dr_smith' login successful." },
+    { id: "log2", timestamp: "10:32:50 AM", level: "WARN", service: "GenkitAI", message: "Gemini API latency slightly elevated: 210ms for 'aiDoctorChat'." },
+    { id: "log3", timestamp: "10:30:05 AM", level: "INFO", service: "Database", message: "Scheduled backup process completed successfully." },
+    { id: "log4", timestamp: "10:28:15 AM", level: "OK", service: "PaymentGateway", message: "Subscription renewal processed for hospital 'CityGeneral'." },
+    { id: "log5", timestamp: "10:15:00 AM", level: "ERROR", service: "NotificationService", message: "Failed to send email to 'user@example.com': SMTP connection timeout." },
+    { id: "log6", timestamp: "09:55:23 AM", level: "OK", service: "Frontend", message: "New user registration: 'patient_jane'." },
+];
+
+const getLogLevelIcon = (level: SystemLogEntry['level']) => {
+    switch (level) {
+      case 'OK': return <CheckCircle className="h-4 w-4 text-green-500 mr-2 shrink-0" />;
+      case 'INFO': return <Info className="h-4 w-4 text-blue-500 mr-2 shrink-0" />;
+      case 'WARN': return <AlertTriangle className="h-4 w-4 text-yellow-500 mr-2 shrink-0" />;
+      case 'ERROR': return <XCircle className="h-4 w-4 text-red-500 mr-2 shrink-0" />;
+      default: return <Info className="h-4 w-4 text-muted-foreground mr-2 shrink-0" />;
+    }
+};
+
+const getLogLevelColor = (level: SystemLogEntry['level']): string => {
+    switch(level) {
+        case 'OK': return 'text-green-600 dark:text-green-400';
+        case 'INFO': return 'text-blue-600 dark:text-blue-400';
+        case 'WARN': return 'text-yellow-600 dark:text-yellow-400';
+        case 'ERROR': return 'text-red-600 dark:text-red-400';
+        default: return 'text-muted-foreground';
+    }
+}
+
 
 export default function SystemAnalyticsPage() {
   return (
@@ -140,18 +178,48 @@ export default function SystemAnalyticsPage() {
         </Card>
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Server className="h-5 w-5 text-primary" /> System Health & Logs</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Server className="h-5 w-5 text-primary" /> System Health &amp; Logs</CardTitle>
             <CardDescription>Recent critical system events and overall health status.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="mt-4 p-6 border-dashed border-2 border-muted-foreground/30 rounded-lg h-[200px]">
-              <p className="text-muted-foreground">
-                Real-time system health indicators and a snippet of recent critical logs would be displayed here.
-              </p>
-              <ul className="text-xs text-muted-foreground list-disc list-inside mt-2 space-y-1">
-                <li><span className="text-green-500">OK:</span> Auth Service Healthy</li>
-                <li><span className="text-green-500">OK:</span> Database Connection Stable</li>
-                <li><span className="text-yellow-500">WARN:</span> AI Model API latency slightly elevated (150ms)</li>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 border rounded-md bg-background">
+                <div className="flex items-center">
+                  <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+                  <span className="font-medium">API Services:</span>
+                </div>
+                <span className="text-green-500 font-semibold">Operational</span>
+              </div>
+              <div className="flex items-center justify-between p-3 border rounded-md bg-background">
+                <div className="flex items-center">
+                  <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+                  <span className="font-medium">Database Connectivity:</span>
+                </div>
+                <span className="text-green-500 font-semibold">Healthy</span>
+              </div>
+               <div className="flex items-center justify-between p-3 border rounded-md bg-background">
+                <div className="flex items-center">
+                  <AlertTriangle className="h-5 w-5 text-yellow-500 mr-2" />
+                  <span className="font-medium">AI Model Latency:</span>
+                </div>
+                <span className="text-yellow-500 font-semibold">Slightly Degraded</span>
+              </div>
+            </div>
+
+            <div className="mt-4 p-3 border rounded-md bg-muted/30 max-h-[200px] overflow-y-auto">
+              <h4 className="text-sm font-semibold text-foreground mb-2">Recent Activity Logs:</h4>
+              <ul className="space-y-2 text-xs">
+                {mockSystemLogs.map((log) => (
+                  <li key={log.id} className="flex items-start">
+                    {getLogLevelIcon(log.level)}
+                    <div>
+                        <span className="font-mono text-muted-foreground mr-2">{log.timestamp}</span>
+                        <span className={`font-semibold ${getLogLevelColor(log.level)} mr-1`}>[{log.level}]</span>
+                        <span className="font-medium text-foreground/80 mr-1">[{log.service}]</span>
+                        <span className="text-muted-foreground">{log.message}</span>
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
           </CardContent>
