@@ -6,71 +6,134 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogIn, UserPlus, Shield } from 'lucide-react';
+import { LogIn, UserPlus, Shield, HospitalIcon, UserCog } from 'lucide-react'; // Added HospitalIcon, UserCog
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type UserRole = 'patient' | 'doctor' | 'hospital' | 'admin';
+
+interface StoredUser {
+  username: string;
+  passwordHash: string; // In a real app, this would be a securely hashed password
+  role: UserRole;
+  fullName?: string;
+  email?: string;
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // Start as true to check auth status
   const { toast } = useToast();
   const [view, setView] = useState<'signIn' | 'signUp'>('signIn');
 
+  // Form states
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [selectedRole, setSelectedRole] = useState<UserRole>('patient');
 
   useEffect(() => {
-    // Check if already logged in (simulated)
+    // Check if already logged in
     try {
-      const role = localStorage.getItem('userRole');
-      if (role) {
-        if (role === 'doctor') {
-          router.push('/doctor-dashboard');
-        } else {
-          router.push('/dashboard');
+      const sessionString = localStorage.getItem('currentUserSession');
+      if (sessionString) {
+        const session = JSON.parse(sessionString);
+        if (session && session.role) {
+          // User is already logged in, redirect to their dashboard
+          switch (session.role) {
+            case 'patient':
+              router.push('/dashboard');
+              break;
+            case 'doctor':
+              router.push('/doctor-dashboard');
+              break;
+            case 'hospital':
+              router.push('/hospital-dashboard');
+              break;
+            case 'admin':
+              router.push('/admin-dashboard');
+              break;
+            default:
+              router.push('/dashboard'); // Fallback to patient dashboard
+          }
+          return; // Skip setting isLoading to false
         }
-      } else {
-        setIsLoading(false);
       }
     } catch (error) {
-      console.error("Error accessing localStorage:", error);
-      setIsLoading(false); // Proceed to show login form if localStorage fails
+      console.error("Error reading session from localStorage:", error);
+      // Proceed to show login form if localStorage access fails
     }
+    setIsLoading(false); // Only set to false if not redirected
   }, [router]);
 
-  const handlePatientSignIn = () => {
-    if (!username || !password) {
-      toast({ variant: "destructive", title: "Missing Fields", description: "Please enter username and password." });
-      return;
-    }
+  const getStoredUsers = (): StoredUser[] => {
     try {
-      const storedUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-      // In a real app, passwords would be hashed and compared securely.
-      // For this simulation, we just check if the username exists.
-      // A more complex simulation might store user objects with hashed passwords.
-      const userExists = storedUsers.some((user: string | {username: string}) => 
-        typeof user === 'string' ? user === username : user.username === username
-      );
+      const usersString = localStorage.getItem('healthWiseUsers');
+      return usersString ? JSON.parse(usersString) : [];
+    } catch (error) {
+      console.error("Error reading users from localStorage:", error);
+      return [];
+    }
+  };
 
-      if (userExists) { // Simplified check: doesn't actually check password
-        localStorage.setItem('userRole', 'patient');
-        window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
-        toast({ title: "Signed In (Patient)", description: `Welcome back, ${username}!` });
-        router.push('/dashboard');
-      } else {
-        toast({ variant: "destructive", title: "Login Failed", description: "Invalid username or password." });
+  const saveStoredUsers = (users: StoredUser[]) => {
+    try {
+      localStorage.setItem('healthWiseUsers', JSON.stringify(users));
+    } catch (error) {
+      console.error("Error saving users to localStorage:", error);
+      toast({ variant: "destructive", title: "Storage Error", description: "Could not save user data." });
+    }
+  };
+
+  const simulateLogin = (role: UserRole, simulatedUsername: string) => {
+    try {
+      const session = { username: simulatedUsername, role: role };
+      localStorage.setItem('currentUserSession', JSON.stringify(session));
+      window.dispatchEvent(new CustomEvent('authChange'));
+      toast({ title: `Signed In (${role.charAt(0).toUpperCase() + role.slice(1)})`, description: `Welcome, ${simulatedUsername}!` });
+      switch (role) {
+        case 'doctor': router.push('/doctor-dashboard'); break;
+        case 'hospital': router.push('/hospital-dashboard'); break;
+        case 'admin': router.push('/admin-dashboard'); break;
+        default: router.push('/dashboard');
       }
     } catch (error) {
-      console.error("Error during sign in:", error);
+      console.error(`Error during ${role} login:`, error);
       toast({ variant: "destructive", title: "Login Error", description: "An unexpected error occurred." });
     }
   };
 
-  const handlePatientSignUp = () => {
-    if (!username || !password || !confirmPassword || !fullName || !email) {
+
+  const handleSignIn = () => {
+    if (!username || !password) {
+      toast({ variant: "destructive", title: "Missing Fields", description: "Please enter username and password." });
+      return;
+    }
+    const storedUsers = getStoredUsers();
+    const user = storedUsers.find(u => u.username === username);
+
+    // In a real app, compare hashed passwords. Here, we simulate by just checking if password is not empty.
+    if (user && password) { // Simplified check
+      const session = { username: user.username, role: user.role, fullName: user.fullName };
+      localStorage.setItem('currentUserSession', JSON.stringify(session));
+      window.dispatchEvent(new CustomEvent('authChange'));
+      toast({ title: `Signed In (${user.role})`, description: `Welcome back, ${user.fullName || user.username}!` });
+      switch (user.role) {
+        case 'patient': router.push('/dashboard'); break;
+        case 'doctor': router.push('/doctor-dashboard'); break;
+        // Hospital and Admin roles typically wouldn't sign in via this general form
+        default: router.push('/dashboard');
+      }
+    } else {
+      toast({ variant: "destructive", title: "Login Failed", description: "Invalid username or password." });
+    }
+  };
+
+  const handleSignUp = () => {
+    if (!username || !password || !confirmPassword || !fullName || !email || !selectedRole) {
       toast({ variant: "destructive", title: "Missing Fields", description: "Please fill all fields." });
       return;
     }
@@ -78,50 +141,36 @@ export default function LoginPage() {
       toast({ variant: "destructive", title: "Password Mismatch", description: "Passwords do not match." });
       return;
     }
-    // Basic email validation
     if (!/\S+@\S+\.\S+/.test(email)) {
       toast({ variant: "destructive", title: "Invalid Email", description: "Please enter a valid email address." });
       return;
     }
 
-    try {
-      let storedUsers : Array<string | {username: string, fullName?: string, email?: string}> = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-      const usernameExists = storedUsers.some(user => 
-        typeof user === 'string' ? user === username : user.username === username
-      );
-
-      if (usernameExists) {
-        toast({ variant: "destructive", title: "Sign Up Failed", description: "Username already taken." });
-        return;
-      }
-      // Store new user (could be an object with more details in a real app)
-      // For this simulation, just storing the username is enough for the login check
-      // but we could store the object if needed for other features:
-      // storedUsers.push({ username, fullName, email }); 
-      storedUsers.push(username); // Keeping it simple for now
-      localStorage.setItem('registeredUsers', JSON.stringify(storedUsers));
-      
-      // Simulate automatic login after sign up
-      localStorage.setItem('userRole', 'patient');
-      window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
-      toast({ title: "Sign Up Successful (Patient)", description: `Welcome, ${fullName}! Your account has been created.` });
-      router.push('/dashboard');
-    } catch (error) {
-      console.error("Error during sign up:", error);
-      toast({ variant: "destructive", title: "Sign Up Error", description: "An unexpected error occurred." });
+    const storedUsers = getStoredUsers();
+    if (storedUsers.some(u => u.username === username)) {
+      toast({ variant: "destructive", title: "Sign Up Failed", description: "Username already taken." });
+      return;
     }
-  };
 
+    const newUser: StoredUser = {
+      username,
+      passwordHash: `mockHash_${password}`, // Simulate hashing
+      role: selectedRole,
+      fullName,
+      email
+    };
+    saveStoredUsers([...storedUsers, newUser]);
 
-  const handleDoctorLogin = () => {
-    try {
-      localStorage.setItem('userRole', 'doctor');
-      window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
-      toast({ title: "Signed In (Doctor)", description: "Welcome, Doctor!" });
-      router.push('/doctor-dashboard');
-    } catch (error) {
-      console.error("Error during doctor login:", error);
-      toast({ variant: "destructive", title: "Login Error", description: "An unexpected error occurred." });
+    // Simulate automatic login after sign up
+    const session = { username: newUser.username, role: newUser.role, fullName: newUser.fullName };
+    localStorage.setItem('currentUserSession', JSON.stringify(session));
+    window.dispatchEvent(new CustomEvent('authChange'));
+    toast({ title: `Sign Up Successful (${selectedRole})`, description: `Welcome, ${fullName}! Your account has been created.` });
+    
+    switch (selectedRole) {
+      case 'patient': router.push('/dashboard'); break;
+      case 'doctor': router.push('/doctor-dashboard'); break;
+      default: router.push('/dashboard');
     }
   };
 
@@ -132,6 +181,7 @@ export default function LoginPage() {
     setConfirmPassword('');
     setFullName('');
     setEmail('');
+    setSelectedRole('patient');
   };
 
   if (isLoading) {
@@ -150,7 +200,7 @@ export default function LoginPage() {
             HealthWise AI
           </CardTitle>
           <CardDescription>
-            {view === 'signIn' ? 'Sign in to your patient account (Simulated)' : 'Create your patient account (Simulated)'}
+            {view === 'signIn' ? 'Sign in to your account' : 'Create your account'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -164,7 +214,7 @@ export default function LoginPage() {
                 <Label htmlFor="password-signin">Password</Label>
                 <Input id="password-signin" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
-              <Button onClick={handlePatientSignIn} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
+              <Button onClick={handleSignIn} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
                 <LogIn className="mr-2 h-5 w-5" /> Sign In
               </Button>
             </>
@@ -190,7 +240,20 @@ export default function LoginPage() {
                 <Label htmlFor="confirm-password-signup">Confirm Password</Label>
                 <Input id="confirm-password-signup" type="password" placeholder="Confirm your password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               </div>
-              <Button onClick={handlePatientSignUp} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
+              <div>
+                <Label htmlFor="role-signup">Select Role</Label>
+                <Select value={selectedRole} onValueChange={(value) => setSelectedRole(value as UserRole)}>
+                  <SelectTrigger id="role-signup">
+                    <SelectValue placeholder="Select your role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="patient">Patient</SelectItem>
+                    <SelectItem value="doctor">Doctor</SelectItem>
+                    {/* Hospital and Admin roles are typically assigned, not self-selected */}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button onClick={handleSignUp} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
                 <UserPlus className="mr-2 h-5 w-5" /> Register
               </Button>
             </>
@@ -206,20 +269,36 @@ export default function LoginPage() {
               </span>
             </div>
           </div>
-
-          <Button
-            onClick={handleDoctorLogin}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 text-lg py-6"
-          >
-            <Shield className="mr-2 h-5 w-5" /> Sign in as Doctor (Simulated)
-          </Button>
+          <div className="space-y-2">
+            <Button
+              onClick={() => simulateLogin('doctor', 'Dr. Simulate')}
+              variant="outline"
+              className="w-full text-lg py-6"
+            >
+              <Shield className="mr-2 h-5 w-5" /> Sign in as Doctor (Simulated)
+            </Button>
+            <Button
+              onClick={() => simulateLogin('hospital', 'City Hospital Admin')}
+              variant="outline"
+              className="w-full text-lg py-6"
+            >
+              <HospitalIcon className="mr-2 h-5 w-5" /> Sign in as Hospital (Simulated)
+            </Button>
+            <Button
+              onClick={() => simulateLogin('admin', 'Platform Admin')}
+              variant="outline"
+              className="w-full text-lg py-6"
+            >
+              <UserCog className="mr-2 h-5 w-5" /> Sign in as Admin (Simulated)
+            </Button>
+          </div>
         </CardContent>
         <CardFooter className="flex flex-col items-center">
           <Button variant="link" onClick={toggleView}>
-            {view === 'signIn' ? "Don't have a patient account? Register" : "Already have a patient account? Sign In"}
+            {view === 'signIn' ? "Don't have an account? Register" : "Already have an account? Sign In"}
           </Button>
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            This is a simulated login/signup. No actual authentication is performed.
+            This is a simulated login/signup system.
           </p>
         </CardFooter>
       </Card>
@@ -229,3 +308,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
