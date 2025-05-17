@@ -8,10 +8,17 @@ import { Button } from "@/components/ui/button";
 import { 
   Search, Heart, Brain, Bone, Baby, Stethoscope, Users, Star, HelpingHand, CircleHelp, Ear,
   ShieldAlert, Scissors, Droplet, ShieldCheck, Bug, Filter, Ribbon, Eye, Recycle, Wand2,
-  Footprints, Wind, BrainCog, UsersRound, Hand, Sparkles, Activity, MapPin
+  Footprints, Wind, BrainCog, UsersRound, Hand, Sparkles, Activity, MapPin, ArrowLeft,
+  Calendar as CalendarIcon, Clock
 } from "lucide-react";
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Calendar } from '@/components/ui/calendar';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 interface Specialist {
   name: string;
@@ -94,16 +101,59 @@ const allDoctors: DoctorProfile[] = [
   { id: "30", name: "Dr. Charles Bell", specialty: "Urologist", location: "Urology Health Group, 3.9km away", rating: 4.7, imageUrl: "https://placehold.co/100x100.png", availability: "Mon, Wed, Fri" },
 ];
 
+const mockTimeSlots = ["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM"];
+
+
 export default function FindADoctorPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const [filteredDoctors, setFilteredDoctors] = useState<DoctorProfile[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [dashboardUrl, setDashboardUrl] = useState<string>('/dashboard');
+  const [isBookingDialogOpen, setIsBookingDialogOpen] = useState(false);
+  const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState<DoctorProfile | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const { toast } = useToast();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const specialtyFromQuery = searchParams.get('specialty');
+    if (specialtyFromQuery) {
+      setSelectedSpecialty(specialtyFromQuery);
+      setSearchTerm(specialtyFromQuery);
+      performSearch(specialtyFromQuery, specialtyFromQuery);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const sessionString = localStorage.getItem('currentUserSession');
+    if (sessionString) {
+      try {
+        const session = JSON.parse(sessionString);
+        let url = '/dashboard'; // Default for patient
+        if (session.role === 'doctor') {
+          url = '/doctor-dashboard';
+        } else if (session.role === 'hospital') {
+          url = '/hospital-dashboard';
+        } else if (session.role === 'admin') {
+          url = '/admin-dashboard';
+        }
+        setDashboardUrl(url);
+      } catch (e) {
+        console.error("Error parsing session for dashboard URL", e);
+        setDashboardUrl('/dashboard');
+      }
+    } else {
+      setDashboardUrl('/dashboard');
+    }
+  }, []);
+
 
   const handleSpecialtySelect = (specialtyName: string) => {
     setSelectedSpecialty(specialtyName);
     setSearchTerm(specialtyName); 
-    performSearch(specialtyName, specialtyName); // Trigger search immediately
+    performSearch(specialtyName, specialtyName);
   };
 
   const performSearch = (currentSearchTerm: string, currentSpecialty: string | null) => {
@@ -129,14 +179,52 @@ export default function FindADoctorPage() {
     performSearch(searchTerm, selectedSpecialty);
   }
 
+  const openBookingDialog = (doctor: DoctorProfile) => {
+    setSelectedDoctorForBooking(doctor);
+    setSelectedDate(new Date()); // Reset date
+    setSelectedTime(null); // Reset time
+    setIsBookingDialogOpen(true);
+  };
+
+  const handleConfirmBooking = () => {
+    if (!selectedDoctorForBooking || !selectedDate || !selectedTime) {
+      toast({
+        variant: "destructive",
+        title: "Booking Incomplete",
+        description: "Please select a date and time.",
+      });
+      return;
+    }
+    // Simulate booking
+    toast({
+      title: "Appointment Booked (Simulated)",
+      description: `Booked with ${selectedDoctorForBooking.name} on ${format(selectedDate, "PPP")} at ${selectedTime}. You and the doctor will receive a confirmation.`,
+    });
+    setIsBookingDialogOpen(false);
+  };
+
+
+  const specialtyFromQuery = searchParams.get('specialty');
+
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-col items-center text-center">
-        <Users className="h-12 w-12 text-primary mb-4" />
-        <h1 className="text-4xl font-bold text-foreground">Let’s select your specialist</h1>
-        <p className="text-muted-foreground max-w-xl mt-2">
-          Which specialist would you like to work with today? Or, search directly below.
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-center text-center sm:text-left">
+        <div className="flex-1">
+          <Users className="h-12 w-12 text-primary mb-4 mx-auto sm:mx-0" />
+          <h1 className="text-4xl font-bold text-foreground">Let’s select your specialist</h1>
+          <p className="text-muted-foreground max-w-xl mt-2 mx-auto sm:mx-0">
+            Which specialist would you like to work with today? Or, search directly below.
+          </p>
+        </div>
+        {dashboardUrl && (
+            <Button variant="outline" asChild className="mt-4 sm:mt-0">
+                <Link href={dashboardUrl}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to My Dashboard
+                </Link>
+            </Button>
+        )}
       </div>
       
       <Card className="shadow-lg">
@@ -214,7 +302,7 @@ export default function FindADoctorPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredDoctors.map((doctor) => (
-                  <Card key={doctor.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                  <Card key={doctor.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
                     <div className="relative h-40 w-full bg-muted">
                        <Image 
                         src={doctor.imageUrl} 
@@ -224,7 +312,7 @@ export default function FindADoctorPage() {
                         data-ai-hint="doctor portrait"
                         />
                     </div>
-                    <CardContent className="p-4 space-y-2">
+                    <CardContent className="p-4 space-y-2 flex flex-col flex-1">
                       <CardTitle className="text-lg">{doctor.name}</CardTitle>
                       <p className="text-sm text-primary font-medium">{doctor.specialty}</p>
                       <p className="text-xs text-muted-foreground">{doctor.location}</p>
@@ -233,7 +321,15 @@ export default function FindADoctorPage() {
                         <span>{doctor.rating.toFixed(1)}</span>
                       </div>
                        <p className="text-xs text-muted-foreground">Availability: {doctor.availability}</p>
-                      <Button variant="outline" size="sm" className="w-full mt-2">View Profile</Button>
+                       <div className="mt-auto pt-2">
+                        {specialtyFromQuery ? (
+                            <Button onClick={() => openBookingDialog(doctor)} variant="default" size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/80">
+                                <CalendarIcon className="mr-2 h-4 w-4" /> Book Appointment
+                            </Button>
+                        ) : (
+                            <Button variant="outline" size="sm" className="w-full">View Profile</Button>
+                        )}
+                       </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -248,6 +344,48 @@ export default function FindADoctorPage() {
           )}
         </CardContent>
       </Card>
+      {selectedDoctorForBooking && (
+        <Dialog open={isBookingDialogOpen} onOpenChange={setIsBookingDialogOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Book Appointment with {selectedDoctorForBooking.name}</DialogTitle>
+              <DialogDescription>
+                Select a date and time for your appointment.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                className="rounded-md border self-center"
+                disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))} // Disable past dates
+              />
+              {selectedDate && (
+                <div>
+                  <h4 className="font-medium text-sm mb-2">Available Times for {format(selectedDate, "PPP")}:</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    {mockTimeSlots.map(time => (
+                      <Button 
+                        key={time} 
+                        variant={selectedTime === time ? "default" : "outline"}
+                        onClick={() => setSelectedTime(time)}
+                        className="text-xs h-auto py-2"
+                      >
+                        {time}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsBookingDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleConfirmBooking} disabled={!selectedDate || !selectedTime}>Confirm Booking</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
