@@ -2,8 +2,8 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, Users, UserPlus, AlertTriangle, Server, Clock, Activity } from "lucide-react";
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { BarChart3, Users, UserPlus, AlertTriangle, Server, Clock, Activity, PieChart as PieChartIcon } from "lucide-react";
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 
 // Mock data for User Registrations
 const userRegistrationData = [
@@ -25,6 +25,17 @@ const apiResponseData = [
   { hour: '20:00', avgResponseMs: 155 },
 ];
 
+// Mock data for Platform Usage by Role
+const platformUsageData = [
+  { name: 'Patients', value: 850 },
+  { name: 'Doctors', value: 150 },
+  { name: 'Admins', value: 5 },
+  { name: 'Hospitals', value: 20 },
+];
+
+const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent))', 'hsl(var(--destructive))', 'hsl(var(--secondary))'];
+
+
 const kpiStats = [
   { title: "Daily Active Users", value: "1,234", icon: Users, trend: "+5% today" },
   { title: "New Signups (24h)", value: "42", icon: UserPlus, trend: "+10 since yesterday" },
@@ -40,7 +51,6 @@ export default function SystemAnalyticsPage() {
           <BarChart3 className="h-8 w-8 text-primary" />
           System Analytics
         </h1>
-        {/* Add any top-level action buttons here if needed, e.g., Date Range Picker */}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -101,15 +111,31 @@ export default function SystemAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Activity className="h-5 w-5 text-primary" /> Platform Usage by Role</CardTitle>
+            <CardTitle className="flex items-center gap-2"><PieChartIcon className="h-5 w-5 text-primary" /> Platform Usage by Role</CardTitle>
             <CardDescription>Distribution of active users by their role.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="mt-4 p-6 border-dashed border-2 border-muted-foreground/30 rounded-lg h-[200px] flex items-center justify-center">
-              <p className="text-muted-foreground text-center">
-                A pie chart showing role distribution (e.g., Patients, Doctors, Admins) would appear here.
-              </p>
-            </div>
+          <CardContent className="h-[300px] p-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={platformUsageData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                  nameKey="name"
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                >
+                  {platformUsageData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}/>
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
         <Card className="shadow-lg">
