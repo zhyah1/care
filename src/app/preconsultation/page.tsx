@@ -482,7 +482,7 @@ export default function PreconsultationPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <Stethoscope className="h-8 w-8 text-primary" />
-          Preconsultation Center
+          AI Preconsultation
         </h1>
         {consultationType && (
           <Button variant="outline" onClick={() => { setConsultationType(null); resetGeneralConsultation(); resetSkinConsultation(); }}>
