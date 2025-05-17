@@ -31,12 +31,12 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
             <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg w-full sm:w-auto">
               <Link href="/login">
-                <LogIn className="mr-2 h-5 w-5" /> Login
+                <LogIn className="mr-2 h-5 w-5" /> Get Started
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent/10 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg w-full sm:w-auto">
               <Link href="/login?view=signup">
-                <UserPlus className="mr-2 h-5 w-5" /> Sign Up
+                <UserPlus className="mr-2 h-5 w-5" /> Register
               </Link>
             </Button>
           </div>
