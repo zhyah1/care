@@ -11,37 +11,46 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 interface SiteHeaderProps {
+  userName?: string | null;
   userRole?: 'patient' | 'doctor' | 'hospital' | 'admin' | null;
 }
 
-export default function SiteHeader({ userRole = 'patient' }: SiteHeaderProps) {
+export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeaderProps) {
   const router = useRouter();
   const { toast } = useToast();
   
-  const userDisplayName = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) + " User" : "Guest";
-  const userInitial = userDisplayName[0] || "U";
+  const userDisplayName = userName || (userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) + " User" : "Guest");
+  const userInitial = userDisplayName ? userDisplayName[0].toUpperCase() : "U";
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('registeredUsers'); // Also clear registered users for full simulation reset
+      localStorage.removeItem('currentUserSession');
       window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
-      toast({ title: "Signed Out (Simulated)", description: "You have been successfully signed out." });
+      toast({ title: "Signed Out", description: "You have been successfully signed out." });
       router.push('/login');
     } catch (error) {
       console.error("Error during logout:", error);
       toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
-      // Still attempt to navigate to login even if localStorage fails
-      router.push('/login');
+      router.push('/login'); // Still attempt to navigate
     }
   };
   
   const roleDisplay = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : "User";
 
+  let dashboardLink = "/dashboard"; // Default for patient or if role is null/unexpected
+  if (userRole === 'doctor') {
+    dashboardLink = '/doctor-dashboard';
+  } else if (userRole === 'hospital') {
+    dashboardLink = '/hospital-dashboard';
+  } else if (userRole === 'admin') {
+    dashboardLink = '/admin-dashboard';
+  }
+
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
       <SidebarTrigger className="md:hidden" />
-      <Link href={userRole === 'patient' ? "/dashboard" : userRole ? `/${userRole}-dashboard` : "/dashboard"} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
+      <Link href={dashboardLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
         HealthWise AI
       </Link>
       <div className="relative ml-auto flex-1 md:grow-0">
@@ -56,7 +65,7 @@ export default function SiteHeader({ userRole = 'patient' }: SiteHeaderProps) {
           <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
             <Avatar>
               <AvatarImage src="https://placehold.co/40x40.png" alt="User Avatar" data-ai-hint="user avatar" />
-              <AvatarFallback>{userInitial.toUpperCase()}</AvatarFallback>
+              <AvatarFallback>{userInitial}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>

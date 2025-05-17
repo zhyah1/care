@@ -1,7 +1,6 @@
 
 'use client';
 
-// import type { Metadata } from 'next'; // Metadata should be defined in server components or pages
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
@@ -12,7 +11,7 @@ import HospitalSidebarContent from '@/components/layout/HospitalSidebarContent';
 import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState, useCallback } from 'react'; // Import useCallback
+import React, { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePathname } from 'next/navigation';
 
@@ -32,33 +31,49 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
+  const [currentUserName, setCurrentUserName] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // To manage overall auth status
   const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
 
   const updateAuthStatus = useCallback(() => {
+    setIsLoading(true); 
     try {
-      const role = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
-      if (role) {
-        setCurrentUserRole(role);
+      const sessionString = localStorage.getItem('currentUserSession');
+      if (sessionString) {
+        const session = JSON.parse(sessionString);
+        if (session && typeof session === 'object' && session.role) {
+          setCurrentUserRole(session.role);
+          setCurrentUserName(session.userName || session.username || null);
+          setIsAuthenticated(true);
+        } else {
+          setCurrentUserRole(null);
+          setCurrentUserName(null);
+          setIsAuthenticated(false);
+        }
       } else {
         setCurrentUserRole(null);
+        setCurrentUserName(null);
+        setIsAuthenticated(false);
       }
     } catch (error) {
-      console.error("Error reading userRole from localStorage:", error);
+      console.error("Error reading/parsing currentUserSession from localStorage:", error);
       setCurrentUserRole(null);
+      setCurrentUserName(null);
+      setIsAuthenticated(false);
     }
     setIsLoading(false);
-  }, [setCurrentUserRole, setIsLoading]); // Dependencies for useCallback
+  }, []); 
 
   useEffect(() => {
-    updateAuthStatus(); // Initial check on mount
+    updateAuthStatus(); 
 
     const handleAuthChange = () => {
       updateAuthStatus();
     };
 
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'userRole') {
+      if (event.key === 'currentUserSession') {
         updateAuthStatus();
       }
     };
@@ -70,11 +85,11 @@ export default function RootLayout({
       window.removeEventListener('authChange', handleAuthChange);
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [updateAuthStatus]); // updateAuthStatus is now a dependency
+  }, [updateAuthStatus]); 
 
   useEffect(() => {
     updateAuthStatus();
-  }, [pathname, updateAuthStatus]); // also depends on updateAuthStatus
+  }, [pathname, updateAuthStatus]);
 
   if (isLoading) {
     return (
@@ -102,7 +117,6 @@ export default function RootLayout({
         SidebarContentComponent = HospitalSidebarContent;
         break;
       case 'admin':
-        AdminSidebarContent; // This was missing the assignment
         SidebarContentComponent = AdminSidebarContent;
         break;
       case 'patient':
@@ -112,29 +126,30 @@ export default function RootLayout({
     }
   }
 
-  if (!currentUserRole) {
+  if (!currentUserRole && !isLoading) { // Check currentUserRole instead of isAuthenticated for more direct logic
     return (
       <html lang="en" suppressHydrationWarning>
         <head><title>HealthWise AI - Login</title></head>
-        <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
+        <body key="unauthenticated-layout" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
           {children}
         </body>
       </html>
     );
   }
-
+  
+  // This is the authenticated view
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><title>HealthWise AI - {currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)}</title></head>
+      <head><title>HealthWise AI - {currentUserRole ? (currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)) : 'User'}</title></head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
-        <SidebarProvider defaultOpen={true}>
+        <SidebarProvider defaultOpen={true} key={currentUserRole || 'authenticated-layout-wrapper'}>
           <div className="flex min-h-screen w-full bg-background">
             <Sidebar className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
               {SidebarContentComponent && <SidebarContentComponent />}
             </Sidebar>
             <SidebarInset className="flex flex-col flex-1">
-              <SiteHeader userRole={currentUserRole} />
+              <SiteHeader userName={currentUserName} userRole={currentUserRole} />
               <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
                 {children}
               </main>
