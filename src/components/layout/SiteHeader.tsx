@@ -9,15 +9,44 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, Settings, User, Bell } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useEffect, useState } from 'react';
 
 interface SiteHeaderProps {
   userName?: string | null;
   userRole?: 'patient' | 'doctor' | 'hospital' | 'admin' | null;
 }
 
+const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
+const DEFAULT_PLATFORM_NAME = "HealthWise AI";
+
 export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeaderProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const [platformName, setPlatformName] = useState(DEFAULT_PLATFORM_NAME);
+
+  useEffect(() => {
+    const updatePlatformName = () => {
+      try {
+        const storedSettings = localStorage.getItem(PLATFORM_SETTINGS_KEY);
+        if (storedSettings) {
+          const settings = JSON.parse(storedSettings);
+          setPlatformName(settings.platformName || DEFAULT_PLATFORM_NAME);
+        } else {
+          setPlatformName(DEFAULT_PLATFORM_NAME);
+        }
+      } catch (error) {
+        console.error("Error reading platform name from localStorage:", error);
+        setPlatformName(DEFAULT_PLATFORM_NAME);
+      }
+    };
+
+    updatePlatformName(); // Initial load
+    window.addEventListener('settingsChange', updatePlatformName); // Listen for changes
+
+    return () => {
+      window.removeEventListener('settingsChange', updatePlatformName);
+    };
+  }, []);
   
   const userDisplayName = userName || (userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) + " User" : "Guest");
   const userInitial = userDisplayName ? userDisplayName[0].toUpperCase() : "U";
@@ -25,19 +54,19 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
   const handleLogout = () => {
     try {
       localStorage.removeItem('currentUserSession');
-      window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
+      window.dispatchEvent(new CustomEvent('authChange')); 
       toast({ title: "Signed Out", description: "You have been successfully signed out." });
       router.push('/login');
     } catch (error) {
       console.error("Error during logout:", error);
       toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
-      router.push('/login'); // Still attempt to navigate
+      router.push('/login'); 
     }
   };
   
   const roleDisplay = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : "User";
 
-  let dashboardLink = "/dashboard"; // Default for patient or if role is null/unexpected
+  let dashboardLink = "/dashboard"; 
   if (userRole === 'doctor') {
     dashboardLink = '/doctor-dashboard';
   } else if (userRole === 'hospital') {
@@ -46,12 +75,11 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
     dashboardLink = '/admin-dashboard';
   }
 
-
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
       <SidebarTrigger className="md:hidden" />
       <Link href={dashboardLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
-        HealthWise AI
+        {platformName}
       </Link>
       <div className="relative ml-auto flex-1 md:grow-0">
         {/* Search or other header elements can go here */}
@@ -79,6 +107,7 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
               </Link>
             </DropdownMenuItem>
           )}
+           {/* Add links for doctor/hospital/admin profiles if they exist */}
           <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
             <Settings className="h-4 w-4" /> Settings
           </DropdownMenuItem>
@@ -91,3 +120,5 @@ export default function SiteHeader({ userName, userRole = 'patient' }: SiteHeade
     </header>
   );
 }
+
+    

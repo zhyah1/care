@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,8 @@ interface PlatformSettingsState {
   primaryThemeColor: string;
 }
 
+const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
+
 export default function PlatformSettingsPage() {
   const { toast } = useToast();
   const [settings, setSettings] = useState<PlatformSettingsState>({
@@ -33,20 +35,41 @@ export default function PlatformSettingsPage() {
     allowNewRegistrations: true,
     defaultUserRole: "patient",
     adminAlertEmail: "admin@healthwise.ai",
-    primaryThemeColor: "#4db6ac", // Soft Teal
+    primaryThemeColor: "#4db6ac", // Default Soft Teal from globals.css primary
   });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const storedSettings = localStorage.getItem(PLATFORM_SETTINGS_KEY);
+      if (storedSettings) {
+        const parsedSettings = JSON.parse(storedSettings);
+        // Merge stored settings with defaults to ensure all keys are present
+        setSettings(prev => ({ ...prev, ...parsedSettings }));
+      }
+    } catch (error) {
+      console.error("Error loading platform settings from localStorage:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not load saved settings." });
+    }
+    setIsLoading(false);
+  }, [toast]);
 
   const handleInputChange = (field: keyof PlatformSettingsState, value: string | boolean) => {
     setSettings(prev => ({ ...prev, [field]: value }));
   };
 
   const handleSaveSettings = () => {
-    // In a real app, this would make an API call to save settings
-    console.log("Saving settings:", settings);
-    toast({
-      title: "Settings Saved (Simulated)",
-      description: "Platform settings have been updated.",
-    });
+    try {
+      localStorage.setItem(PLATFORM_SETTINGS_KEY, JSON.stringify(settings));
+      window.dispatchEvent(new CustomEvent('settingsChange'));
+      toast({
+        title: "Settings Saved",
+        description: "Platform settings have been updated locally.",
+      });
+    } catch (error) {
+      console.error("Error saving platform settings to localStorage:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not save settings." });
+    }
   };
 
   const settingSections = [
@@ -56,7 +79,7 @@ export default function PlatformSettingsPage() {
       icon: Wrench,
       description: "Basic platform configurations.",
       fields: [
-        { id: "platformName", label: "Platform Name", type: "input", inputType: "text", disabled: true },
+        { id: "platformName", label: "Platform Name", type: "input", inputType: "text" }, // Enabled this
         { id: "maintenanceMode", label: "Maintenance Mode", description:"Temporarily disable access for users.", type: "switch" },
       ]
     },
@@ -64,7 +87,7 @@ export default function PlatformSettingsPage() {
       id: "aiConfig",
       title: "AI Configuration",
       icon: BrainCircuit,
-      description: "Settings related to AI models and behavior.",
+      description: "Settings related to AI models and behavior. (Changes may require server restart)",
       fields: [
         { id: "defaultAiModel", label: "Default AI Model", type: "select", options: ["gemini-2.0-flash", "gemini-pro", "gpt-4"] },
         { id: "aiSafetyLevel", label: "AI Content Safety Level", type: "select", options: ["low", "medium", "high", "block_none"] },
@@ -77,7 +100,7 @@ export default function PlatformSettingsPage() {
       description: "Control user registration and roles.",
       fields: [
         { id: "allowNewRegistrations", label: "Allow New User Registrations", type: "switch" },
-        { id: "defaultUserRole", label: "Default Role on Signup", type: "select", options: ["patient", "doctor_pending_review"] },
+        { id: "defaultUserRole", label: "Default Role on Signup", type: "select", options: ["patient", "doctor"] },
       ]
     },
     {
@@ -93,7 +116,7 @@ export default function PlatformSettingsPage() {
       id: "appearance",
       title: "Appearance & Branding",
       icon: Palette,
-      description: "Customize the look and feel of the platform.",
+      description: "Customize the look and feel (Primary Theme Color change is conceptual for this prototype).",
       fields: [
         { id: "primaryThemeColor", label: "Primary Theme Color (Hex)", type: "input", inputType: "text" },
         { id: "platformLogo", label: "Platform Logo", type: "file", description: "Upload your platform logo (max 2MB)." },
@@ -103,13 +126,17 @@ export default function PlatformSettingsPage() {
       id: "apiKeys",
       title: "API Keys & Integrations",
       icon: KeyRound,
-      description: "Manage third-party service integrations (handle with extreme care).",
+      description: "Manage third-party service integrations (handle with extreme care - placeholders only).",
       fields: [
         { id: "googleMapsApiKey", label: "Google Maps API Key", type: "input", inputType: "password", placeholder: "Enter Google Maps API Key" },
         { id: "paymentGatewayKey", label: "Payment Gateway API Key", type: "input", inputType: "password", placeholder: "Enter Payment Gateway API Key" },
       ]
     },
   ];
+
+  if (isLoading) {
+    return <div className="p-6 text-center">Loading platform settings...</div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -174,7 +201,7 @@ export default function PlatformSettingsPage() {
                   {field.type === "file" && (
                     <Input id={field.id} type="file" />
                   )}
-                  {field.type !== "switch" && field.description && <p className="text-xs text-muted-foreground pt-1">{field.description}</p>}
+                  {field.type !== "switch" && field.description && field.id !== "maintenanceMode" && <p className="text-xs text-muted-foreground pt-1">{field.description}</p>}
                 </div>
               ))}
             </CardContent>
@@ -196,3 +223,5 @@ export default function PlatformSettingsPage() {
     </div>
   );
 }
+
+    

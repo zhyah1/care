@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePathname } from 'next/navigation';
+import { Shield } from 'lucide-react'; // For maintenance mode
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -25,6 +26,8 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,10 +35,25 @@ export default function RootLayout({
 }>) {
   const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
   const [currentUserName, setCurrentUserName] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false); // To manage overall auth status
   const [isLoading, setIsLoading] = useState(true);
+  const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
   const pathname = usePathname();
 
+  const updatePlatformSettings = useCallback(() => {
+    try {
+      const storedSettings = localStorage.getItem(PLATFORM_SETTINGS_KEY);
+      if (storedSettings) {
+        const settings = JSON.parse(storedSettings);
+        setIsMaintenanceMode(settings.maintenanceMode || false);
+      } else {
+        setIsMaintenanceMode(false);
+      }
+    } catch (error) {
+      console.error("Error reading platform settings for maintenance mode:", error);
+      setIsMaintenanceMode(false);
+    }
+  }, []);
+  
   const updateAuthStatus = useCallback(() => {
     setIsLoading(true); 
     try {
@@ -45,25 +63,22 @@ export default function RootLayout({
         if (session && typeof session === 'object' && session.role) {
           setCurrentUserRole(session.role);
           setCurrentUserName(session.userName || session.username || null);
-          setIsAuthenticated(true);
         } else {
           setCurrentUserRole(null);
           setCurrentUserName(null);
-          setIsAuthenticated(false);
         }
       } else {
         setCurrentUserRole(null);
         setCurrentUserName(null);
-        setIsAuthenticated(false);
       }
     } catch (error) {
       console.error("Error reading/parsing currentUserSession from localStorage:", error);
       setCurrentUserRole(null);
       setCurrentUserName(null);
-      setIsAuthenticated(false);
     }
+    updatePlatformSettings(); // Also check maintenance mode
     setIsLoading(false);
-  }, []); 
+  }, [updatePlatformSettings]); 
 
   useEffect(() => {
     updateAuthStatus(); 
@@ -71,21 +86,29 @@ export default function RootLayout({
     const handleAuthChange = () => {
       updateAuthStatus();
     };
+    const handleSettingsChange = () => {
+      updatePlatformSettings(); // Re-check maintenance mode and other settings
+    };
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'currentUserSession') {
         updateAuthStatus();
       }
+      if (event.key === PLATFORM_SETTINGS_KEY) {
+        updatePlatformSettings();
+      }
     };
 
     window.addEventListener('authChange', handleAuthChange);
+    window.addEventListener('settingsChange', handleSettingsChange);
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
       window.removeEventListener('authChange', handleAuthChange);
+      window.removeEventListener('settingsChange', handleSettingsChange);
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [updateAuthStatus]); 
+  }, [updateAuthStatus, updatePlatformSettings]); 
 
   useEffect(() => {
     updateAuthStatus();
@@ -125,8 +148,34 @@ export default function RootLayout({
         break;
     }
   }
+  
+  // Maintenance mode check
+  const isAdminRoute = pathname.startsWith('/admin-dashboard');
+  if (isMaintenanceMode && currentUserRole !== 'admin' && !isAdminRoute) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <head><title>HealthWise AI - Under Maintenance</title></head>
+        <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
+          <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
+            <Shield className="h-20 w-20 text-primary mb-6" />
+            <h1 className="text-3xl font-bold text-foreground mb-4">Under Maintenance</h1>
+            <p className="text-lg text-muted-foreground mb-8">
+              HealthWise AI is currently undergoing scheduled maintenance. We'll be back shortly!
+            </p>
+            {currentUserRole === 'admin' && (
+                <Link href="/admin-dashboard/platform-settings" className="text-sm text-accent hover:underline">
+                    Go to Admin Settings to disable Maintenance Mode
+                </Link>
+            )}
+          </div>
+          <Toaster />
+        </body>
+      </html>
+    );
+  }
 
-  if (!currentUserRole && !isLoading) { // Check currentUserRole instead of isAuthenticated for more direct logic
+
+  if (!currentUserRole && !isLoading) { 
     return (
       <html lang="en" suppressHydrationWarning>
         <head><title>HealthWise AI - Login</title></head>
@@ -138,10 +187,9 @@ export default function RootLayout({
     );
   }
   
-  // This is the authenticated view
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><title>HealthWise AI - {currentUserRole ? (currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)) : 'User'}</title></head>
+      <head><title>{currentUserRole ? `HealthWise AI - ${currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)}` : 'HealthWise AI'}</title></head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
         <SidebarProvider defaultOpen={true} key={currentUserRole || 'authenticated-layout-wrapper'}>
           <div className="flex min-h-screen w-full bg-background">
@@ -161,3 +209,15 @@ export default function RootLayout({
     </html>
   );
 }
+
+// Helper Link component for maintenance page if Next/Link is needed there
+// But it's not, simple anchor works if it leads to an external or non-SPA part.
+// For internal link, NextLink is needed.
+import NextLink from 'next/link';
+const Link = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
+  <NextLink href={href} legacyBehavior>
+    <a className={className}>{children}</a>
+  </NextLink>
+);
+
+    
