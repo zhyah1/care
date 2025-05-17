@@ -139,31 +139,6 @@ export default function PreconsultationPage() {
   const [selectedSkinArea, setSelectedSkinArea] = useState<{id: string; label: string} | null>(null);
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [symptomSearchTerm, setSymptomSearchTerm] = useState('');
-  const [dashboardUrl, setDashboardUrl] = useState<string>('/dashboard');
-
-  useEffect(() => {
-    const sessionString = localStorage.getItem('currentUserSession');
-    if (sessionString) {
-      try {
-        const session = JSON.parse(sessionString);
-        let url = '/dashboard'; // Default for patient
-        if (session.role === 'doctor') {
-          url = '/doctor-dashboard';
-        } else if (session.role === 'hospital') {
-          url = '/hospital-dashboard';
-        } else if (session.role === 'admin') {
-          url = '/admin-dashboard';
-        }
-        setDashboardUrl(url);
-      } catch (e) {
-        console.error("Error parsing session for dashboard URL", e);
-        setDashboardUrl('/dashboard');
-      }
-    } else {
-      setDashboardUrl('/dashboard'); // Fallback for safety, though ideally user is logged in
-    }
-  }, []);
-
 
   const filteredSkinSymptoms = useMemo(() => {
     if (!symptomSearchTerm) return ALL_SKIN_SYMPTOMS;
@@ -511,14 +486,12 @@ export default function PreconsultationPage() {
           AI Preconsultation
         </h1>
         <div className="flex items-center gap-2">
-            {dashboardUrl && (
-                <Button variant="outline" asChild>
-                    <Link href={dashboardUrl}>
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to My Dashboard
-                    </Link>
-                </Button>
-            )}
+            <Button variant="outline" asChild>
+                <Link href="/">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Home
+                </Link>
+            </Button>
             {consultationType && (
             <Button variant="outline" onClick={() => { setConsultationType(null); resetGeneralConsultation(); resetSkinConsultation(); }}>
                 Change Consultation Type

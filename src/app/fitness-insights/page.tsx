@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Dumbbell, TrendingUp, Zap, Target, ArrowLeft } from "lucide-react";
 import HealthTrendsChart from '@/components/HealthTrendsChart'; // Re-using dashboard chart for now
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 // Mock data for demonstration, similar to dashboard
@@ -24,31 +23,6 @@ const fitnessData = {
 
 
 export default function FitnessInsightsPage() {
-  const [dashboardUrl, setDashboardUrl] = useState<string>('/dashboard');
-
-  useEffect(() => {
-    const sessionString = localStorage.getItem('currentUserSession');
-    if (sessionString) {
-      try {
-        const session = JSON.parse(sessionString);
-        let url = '/dashboard'; // Default for patient
-        if (session.role === 'doctor') {
-          url = '/doctor-dashboard';
-        } else if (session.role === 'hospital') {
-          url = '/hospital-dashboard';
-        } else if (session.role === 'admin') {
-          url = '/admin-dashboard';
-        }
-        setDashboardUrl(url);
-      } catch (e) {
-        console.error("Error parsing session for dashboard URL", e);
-        setDashboardUrl('/dashboard');
-      }
-    } else {
-      setDashboardUrl('/dashboard');
-    }
-  }, []);
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -56,14 +30,12 @@ export default function FitnessInsightsPage() {
           <Dumbbell className="h-8 w-8 text-primary" />
           Fitness Insights
         </h1>
-        {dashboardUrl && (
-            <Button variant="outline" asChild>
-                <Link href={dashboardUrl}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to My Dashboard
-                </Link>
-            </Button>
-        )}
+        <Button variant="outline" asChild>
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+            </Link>
+        </Button>
         {/* <Button>
           <PlusCircle className="mr-2 h-4 w-4" /> Log Workout
         </Button> */}

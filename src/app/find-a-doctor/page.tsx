@@ -109,7 +109,6 @@ export default function FindADoctorPage() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const [filteredDoctors, setFilteredDoctors] = useState<DoctorProfile[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
-  const [dashboardUrl, setDashboardUrl] = useState<string>('/dashboard');
   const [isBookingDialogOpen, setIsBookingDialogOpen] = useState(false);
   const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState<DoctorProfile | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
@@ -125,29 +124,6 @@ export default function FindADoctorPage() {
       performSearch(specialtyFromQuery, specialtyFromQuery);
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    const sessionString = localStorage.getItem('currentUserSession');
-    if (sessionString) {
-      try {
-        const session = JSON.parse(sessionString);
-        let url = '/dashboard'; // Default for patient
-        if (session.role === 'doctor') {
-          url = '/doctor-dashboard';
-        } else if (session.role === 'hospital') {
-          url = '/hospital-dashboard';
-        } else if (session.role === 'admin') {
-          url = '/admin-dashboard';
-        }
-        setDashboardUrl(url);
-      } catch (e) {
-        console.error("Error parsing session for dashboard URL", e);
-        setDashboardUrl('/dashboard');
-      }
-    } else {
-      setDashboardUrl('/dashboard');
-    }
-  }, []);
 
 
   const handleSpecialtySelect = (specialtyName: string) => {
@@ -217,14 +193,12 @@ export default function FindADoctorPage() {
             Which specialist would you like to work with today? Or, search directly below.
           </p>
         </div>
-        {dashboardUrl && (
-            <Button variant="outline" asChild className="mt-4 sm:mt-0">
-                <Link href={dashboardUrl}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to My Dashboard
-                </Link>
-            </Button>
-        )}
+        <Button variant="outline" asChild className="mt-4 sm:mt-0">
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+            </Link>
+        </Button>
       </div>
       
       <Card className="shadow-lg">

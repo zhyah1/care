@@ -7,7 +7,7 @@ import { Brain, Upload, FileSearch, ArrowLeft } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { summarizeHealthRecord, type SummarizeHealthRecordInput } from '@/ai/flows/summarize-health-record'; // Assuming this flow can take generic report text
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,31 +19,6 @@ export default function ReportAnalysisPage() {
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const [dashboardUrl, setDashboardUrl] = useState<string>('/dashboard');
-
-  useEffect(() => {
-    const sessionString = localStorage.getItem('currentUserSession');
-    if (sessionString) {
-      try {
-        const session = JSON.parse(sessionString);
-        let url = '/dashboard'; // Default for patient
-        if (session.role === 'doctor') {
-          url = '/doctor-dashboard';
-        } else if (session.role === 'hospital') {
-          url = '/hospital-dashboard';
-        } else if (session.role === 'admin') {
-          url = '/admin-dashboard';
-        }
-        setDashboardUrl(url);
-      } catch (e) {
-        console.error("Error parsing session for dashboard URL", e);
-        setDashboardUrl('/dashboard');
-      }
-    } else {
-      setDashboardUrl('/dashboard');
-    }
-  }, []);
-
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -145,14 +120,12 @@ export default function ReportAnalysisPage() {
           <Brain className="h-8 w-8 text-primary" />
           AI Report Analysis
         </h1>
-        {dashboardUrl && (
-            <Button variant="outline" asChild>
-                <Link href={dashboardUrl}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to My Dashboard
-                </Link>
-            </Button>
-        )}
+        <Button variant="outline" asChild>
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+            </Link>
+        </Button>
       </div>
       
       <Card className="shadow-lg">
