@@ -22,9 +22,18 @@ export default function SiteHeader({ userRole = 'patient' }: SiteHeaderProps) {
   const userInitial = userDisplayName[0] || "U";
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    toast({ title: "Signed Out (Simulated)", description: "You have been successfully signed out." });
-    router.push('/login');
+    try {
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('registeredUsers'); // Also clear registered users for full simulation reset
+      window.dispatchEvent(new CustomEvent('authChange')); // Notify layout
+      toast({ title: "Signed Out (Simulated)", description: "You have been successfully signed out." });
+      router.push('/login');
+    } catch (error) {
+      console.error("Error during logout:", error);
+      toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
+      // Still attempt to navigate to login even if localStorage fails
+      router.push('/login');
+    }
   };
   
   const roleDisplay = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : "User";

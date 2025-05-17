@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { Metadata } from 'next';
+// import type { Metadata } from 'next'; // Metadata should be defined in server components or pages
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
@@ -14,6 +14,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { usePathname } from 'next/navigation'; // Import usePathname
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -25,12 +26,6 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-// Metadata should ideally be defined in server components or pages directly
-// export const metadata: Metadata = {
-//   title: 'HealthWise AI',
-//   description: 'Empowering Patients with Intelligent Health Management',
-// };
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,16 +33,54 @@ export default function RootLayout({
 }>) {
   const [currentUserRole, setCurrentUserRole] = useState<'patient' | 'doctor' | 'hospital' | 'admin' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const pathname = usePathname(); // Get current pathname
 
-  useEffect(() => {
-    const role = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
-    if (role) {
-      setCurrentUserRole(role);
-    } else {
-      setCurrentUserRole(null); 
+  const updateAuthStatus = () => {
+    try {
+      const role = localStorage.getItem('userRole') as 'patient' | 'doctor' | 'hospital' | 'admin' | null;
+      if (role) {
+        setCurrentUserRole(role);
+      } else {
+        setCurrentUserRole(null); 
+      }
+    } catch (error) {
+      console.error("Error reading userRole from localStorage:", error);
+      setCurrentUserRole(null); // Default to unauthenticated if localStorage fails
     }
     setIsLoading(false);
-  }, []);
+  };
+  
+  useEffect(() => {
+    updateAuthStatus(); // Initial check
+
+    const handleAuthChange = () => {
+      updateAuthStatus();
+    };
+
+    window.addEventListener('authChange', handleAuthChange);
+    // Also listen for direct localStorage changes (e.g., from other tabs, though less common in SPA-like behavior)
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'userRole') {
+        updateAuthStatus();
+      }
+    });
+
+    return () => {
+      window.removeEventListener('authChange', handleAuthChange);
+      window.removeEventListener('storage', (event) => {
+         if (event.key === 'userRole') {
+            updateAuthStatus();
+         }
+      });
+    };
+  }, []); // Removed pathname from dependency array as custom event handles updates
+
+  // Re-check on pathname change, useful if 'authChange' event isn't always reliable
+  // or if direct navigation to login/dashboard should force re-evaluation
+  useEffect(() => {
+    updateAuthStatus();
+  }, [pathname]);
+
 
   if (isLoading) {
     return (
