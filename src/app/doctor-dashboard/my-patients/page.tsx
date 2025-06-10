@@ -75,17 +75,17 @@ const mockPatients: DoctorPatientListItem[] = [
     },
     caseFile: {
       aiPreconsultationOutput: {
-        diagnosticSummary: "Patient reported frequent headaches, particularly in stressful situations and with weather changes. Symptoms include throbbing pain, sensitivity to light, and occasional nausea. Allergy symptoms (sneezing, itchy eyes) seem to worsen headaches.",
+        diagnosticSummary: "Patient describes frequent headaches (throbbing pain, light sensitivity, nausea) that worsen with stress and weather changes. Reports existing diagnosis of migraine and seasonal allergies. Allergy symptoms (sneezing, itchy eyes) seem to exacerbate headaches. Has been taking Sumatriptan for acute attacks and Loratadine daily for allergies. Current concern is the frequency and impact of headaches on daily life, wondering if allergy management could be improved or if there are other migraine prevention strategies.",
         possibleConditions: [
-          { condition: "Migraine with aura", probabilityText: "High likelihood" },
-          { condition: "Tension Headache", probabilityText: "Moderate likelihood" },
-          { condition: "Sinus Headache (secondary to allergies)", probabilityText: "Possible" }
+          { condition: "Chronic Migraine (Potentially linked to allergic rhinitis)", probabilityText: "High likelihood" },
+          { condition: "Tension-Type Headache (Co-existing or as a component)", probabilityText: "Moderate likelihood" },
+          { condition: "Medication Overuse Headache (If Sumatriptan used too frequently)", probabilityText: "Possible, needs inquiry" }
         ],
-        recommendedSpecialist: "Neurologist or ENT specialist if sinus involvement is high."
+        recommendedSpecialist: "Neurologist (for migraine management) or Allergist (if allergy link is strong)"
       },
       previousInteractions: [
-        { id: "inter-1-1", date: "2024-07-15", interactionType: "Consultation", summary: "Discussed migraine patterns and allergy symptoms.", doctorNotes: "Prescribed Sumatriptan for acute migraine attacks. Advised on trigger avoidance." },
-        { id: "inter-1-2", date: "2024-04-02", interactionType: "Follow-up", summary: "Checked effectiveness of Loratadine for allergies.", doctorNotes: "Patient reports good control of allergy symptoms. Migraines still present but manageable." },
+        { id: "inter-1-1", date: "2024-07-15", interactionType: "Consultation", summary: "Discussed migraine patterns and current allergy symptoms. Patient feels migraines are more frequent lately.", doctorNotes: "Advised on keeping a headache diary. Reinforced Sumatriptan for acute attacks. Consider referral to neurologist if no improvement in 4-6 weeks." },
+        { id: "inter-1-2", date: "2024-04-02", interactionType: "Follow-up", summary: "Checked effectiveness of Loratadine. Patient reports good control of basic allergy symptoms like sneezing.", doctorNotes: "Loratadine appears effective for general allergic rhinitis. Migraines were less frequent at that time." },
       ],
     },
   },
@@ -110,17 +110,18 @@ const mockPatients: DoctorPatientListItem[] = [
     },
     caseFile: {
       aiPreconsultationOutput: {
-        diagnosticSummary: "Patient mentioned occasional dizziness and fatigue, particularly in the afternoons. He also reported increased thirst and frequent urination over the past few weeks. Denies chest pain or shortness of breath.",
+        diagnosticSummary: "Patient reports increased fatigue, dizziness especially in afternoons, increased thirst, and frequent urination over recent weeks. Denies chest pain. Known history of hypertension and Type 2 Diabetes. Medications: Lisinopril 20mg daily, Metformin 1000mg BID. Concerned about these new symptoms.",
         possibleConditions: [
-          { condition: "Poorly controlled Type 2 Diabetes", probabilityText: "High likelihood" },
-          { condition: "Medication side effects (Metformin/Lisinopril)", probabilityText: "Possible" },
-          { condition: "Dehydration", probabilityText: "Less likely as primary cause" }
+          { condition: "Poorly controlled Type 2 Diabetes (Hyperglycemia)", probabilityText: "High likelihood" },
+          { condition: "Dehydration (secondary to polyuria/polydipsia)", probabilityText: "Moderate likelihood" },
+          { condition: "Side effects of Metformin or Lisinopril", probabilityText: "Possible" },
+          { condition: "Orthostatic Hypotension", probabilityText: "Less likely as primary but possible" }
         ],
-        recommendedSpecialist: "Endocrinologist (if primary care cannot manage diabetes effectively)"
+        recommendedSpecialist: "Endocrinologist (if primary care finds diabetes management challenging) or review by current GP for medication adjustment and further tests (e.g., A1c, electrolytes)."
       },
       previousInteractions: [
-        { id: "inter-2-1", date: "2024-06-20", interactionType: "Consultation", summary: "Routine check-up for hypertension and diabetes.", doctorNotes: "BP: 130/80. A1c: 6.8%. Advised on medication adherence and lifestyle." },
-        { id: "inter-2-2", date: "2023-12-15", interactionType: "Message", summary: "Patient reported concerns about medication side effects.", doctorNotes: "Addressed concerns, no changes to medication needed at this time." },
+        { id: "inter-2-1", date: "2024-06-20", interactionType: "Consultation", summary: "Routine check-up. BP 130/80, A1c 6.8%. Discussed medication adherence.", doctorNotes: "Generally stable. Advised on diet and exercise. Continue current medications." },
+        { id: "inter-2-2", date: "2023-12-15", interactionType: "Message", summary: "Patient inquired about occasional mild dizziness after starting Lisinopril.", doctorNotes: "Advised to monitor BP at home, ensure adequate hydration. Symptoms resolved at that time." },
       ],
     },
   },
@@ -142,24 +143,24 @@ const mockPatients: DoctorPatientListItem[] = [
     },
     caseFile: {
       aiPreconsultationOutput: {
-        diagnosticSummary: "Patient reported recent episodes of mild wheezing and shortness of breath after light exercise (playing fetch with his dog). Symptoms resolve with his albuterol inhaler. No recent colds or other triggers identified. Mentioned a new pet cat in the household.",
+        diagnosticSummary: "Patient reports recent onset of mild wheezing and shortness of breath after light physical activity (e.g., playing with dog). Symptoms resolve with Albuterol inhaler. No recent cold or URI. Notes a new pet cat in the household for the past month. Known peanut allergy.",
         possibleConditions: [
-          { condition: "Asthma exacerbation (potentially triggered by new allergen - cat)", probabilityText: "High likelihood" },
-          { condition: "Exercise-induced bronchoconstriction", probabilityText: "Moderate likelihood" },
-          { condition: "Incorrect inhaler technique", probabilityText: "Possible" }
+          { condition: "Asthma exacerbation, potentially triggered by new allergen (cat dander)", probabilityText: "High likelihood" },
+          { condition: "Exercise-induced bronchoconstriction (EIB)", probabilityText: "Moderate likelihood, but new trigger suggests allergen focus" },
+          { condition: "Suboptimal asthma control or incorrect inhaler technique", probabilityText: "Possible" }
         ],
-        recommendedSpecialist: "Allergist/Immunologist or Pulmonologist if symptoms persist/worsen"
+        recommendedSpecialist: "Allergist/Immunologist for allergy testing and asthma management review, or Pulmonologist if symptoms worsen."
       },
       previousInteractions: [
-        { id: "inter-3-1", date: "2024-08-01", interactionType: "Consultation", summary: "Annual asthma check-up. Peanut allergy management discussed.", doctorNotes: "Lung function normal. Reinforced EpiPen usage. Flu shot administered." },
-        { id: "inter-3-2", date: "2023-09-10", interactionType: "Follow-up", summary: "Follow-up after a minor asthma exacerbation.", doctorNotes: "Symptoms resolved. Reviewed inhaler technique." },
+        { id: "inter-3-1", date: "2024-08-01", interactionType: "Consultation", summary: "Annual asthma check-up. Peanut allergy and EpiPen use reviewed. Flu shot given.", doctorNotes: "Lungs clear. FEV1 normal. Reinforced asthma action plan." },
+        { id: "inter-3-2", date: "2023-09-10", interactionType: "Follow-up", summary: "Follow-up post minor asthma flare after a cold.", doctorNotes: "Symptoms resolved with short course of increased Albuterol. Inhaler technique reviewed." },
       ],
     },
   },
 ];
 
 export default function MyPatientsPage() {
-  const [selectedPatient, setSelectedPatient] = useState<DoctorPatientListItem | null>(null);
+  const [selectedPatient, setSelectedPatient] = useState<DoctorPatientListItem | null>(mockPatients[0]); // Default to first patient for demo
 
   return (
     <div className="space-y-6">
@@ -272,33 +273,35 @@ export default function MyPatientsPage() {
                     <section>
                       <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2"><Lightbulb className="text-primary h-5 w-5" />AI Pre-consultation Summary</h3>
                       {selectedPatient.caseFile.aiPreconsultationOutput ? (
-                        <div className="text-sm text-muted-foreground bg-accent/10 p-3 rounded-md shadow-sm space-y-2">
+                        <div className="text-sm text-muted-foreground bg-accent/10 p-4 rounded-lg shadow-sm space-y-3 border border-accent/30">
                           <div>
-                            <h4 className="font-semibold text-foreground/90">Diagnostic Summary:</h4>
-                            <p className="whitespace-pre-wrap">{selectedPatient.caseFile.aiPreconsultationOutput.diagnosticSummary}</p>
+                            <h4 className="font-semibold text-foreground/90 text-base">Diagnostic Summary:</h4>
+                            <p className="whitespace-pre-wrap leading-relaxed">{selectedPatient.caseFile.aiPreconsultationOutput.diagnosticSummary}</p>
                           </div>
                           <div>
-                            <h4 className="font-semibold text-foreground/90">Possible Conditions (Preliminary):</h4>
+                            <h4 className="font-semibold text-foreground/90 text-base mt-2">Possible Conditions (Preliminary):</h4>
                             {selectedPatient.caseFile.aiPreconsultationOutput.possibleConditions.length > 0 ? (
-                              <ul className="list-disc list-inside pl-4">
+                              <ul className="list-disc list-inside pl-4 space-y-1">
                                 {selectedPatient.caseFile.aiPreconsultationOutput.possibleConditions.map((item, index) => (
                                   <li key={index}>{item.condition} <span className="italic text-muted-foreground/80">({item.probabilityText})</span></li>
                                 ))}
                               </ul>
                             ) : (
-                              <p>No specific conditions highlighted by AI.</p>
+                              <p className="italic">No specific conditions highlighted by AI.</p>
                             )}
                           </div>
                           {selectedPatient.caseFile.aiPreconsultationOutput.recommendedSpecialist && (
-                            <div>
-                                <h4 className="font-semibold text-foreground/90">Recommended Specialist:</h4>
+                            <div className="mt-2">
+                                <h4 className="font-semibold text-foreground/90 text-base">Recommended Specialist:</h4>
                                 <p>{selectedPatient.caseFile.aiPreconsultationOutput.recommendedSpecialist}</p>
                             </div>
                           )}
-                           <p className="text-xs italic mt-3 pt-2 border-t border-muted-foreground/20">Disclaimer: This AI summary is for informational purposes and not a substitute for professional medical judgment. Always correlate with clinical findings.</p>
+                           <p className="text-xs italic mt-4 pt-3 border-t border-muted-foreground/20 text-center">
+                             <strong>Disclaimer:</strong> This AI-generated summary is for informational purposes only and is not a substitute for professional medical judgment. Always correlate with clinical findings and patient examination.
+                           </p>
                         </div>
                       ) : (
-                        <p className="text-sm text-muted-foreground italic">No AI pre-consultation summary available for this patient.</p>
+                        <p className="text-sm text-muted-foreground italic p-4 bg-muted/50 rounded-md text-center">No AI pre-consultation summary available for this patient.</p>
                       )}
                     </section>
 
@@ -329,7 +332,7 @@ export default function MyPatientsPage() {
                             </Card>
                           ))
                         ) : (
-                          <p className="text-muted-foreground italic">No previous interactions logged.</p>
+                          <p className="text-muted-foreground italic text-center">No previous interactions logged.</p>
                         )}
                       </div>
                     </section>
@@ -349,3 +352,4 @@ export default function MyPatientsPage() {
     </div>
   );
 }
+
