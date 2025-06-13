@@ -3,7 +3,7 @@
 
 import { useState, type ReactNode, useMemo, useEffect } from 'react';
 import ChatWindow from '@/components/ChatWindow';
-import { Stethoscope, Thermometer, HeartPulse, Wind, Gauge, Percent, Smile, Droplet, LocateFixed, UserCheck, Search, Sparkles, BriefcaseMedical, CircleHelp, Brain, ArrowLeft } from 'lucide-react';
+import { Stethoscope, Thermometer, HeartPulse, Wind, Gauge, Percent, Smile, Droplet, LocateFixed, UserCheck, Search, Sparkles, BriefcaseMedical, CircleHelp, Brain, ArrowLeft, UserRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -120,12 +120,15 @@ const SKIN_CONSULT_SUB_CATEGORIES: Record<string, { id: string; label: string; i
 const ALL_SKIN_SYMPTOMS = [ "abnormal skin", "acne-like rash in one area", "air under the skin", "area of red skin", "beau's lines", "black colored skin", "black open sore(s)", "bleeding open sore(s)", "bleeding skin sore(s)", "blotchy skin", "blotchy skin on arm or leg", "blue skin comes and goes", "bluish-red flat skin patch(es) in one area", "brittle hair", "bronze colored skin", "brown flat skin patch(es) all over", "brown line on nail", "brown or black flat skin patch(es) in one area", "brown or black, tough or thick skin all over", "brown or black, tough or thick skin in one area", "brown skin discoloration", "bruise", "bruise easily", "bump(s) in ring shape in one area", "bump(s) limited to scalp", "bump(s) merging together in one area", "bump(s) with clear borders all over", "bump(s) with clear borders in one area", "bump(s) with indented center in one area", "burn on skin", "burning pain in wound", "burning sensation on skin", "calcium deposits under skin", "changes in color of skin", "circular dry flat skin patch(es) in one area", "clearly outlined tough or thick skin all over", "coarse hair", "complete loss of skin color all over", "cracking or popping under skin", "cracks in skin", "creeping, spreading bump(s) in one area", "creeping, spreading rash in one area", "crusty bump(s) in one area", "crusty bump(s) limited to scalp", "crusty pus-filled bump(s) in one area", "cyst-like acne in one area", "darier's sign", "darkened skin", "darkened skin all over", "darkened skin in folds", "darkened skin in one area", "darkened skin limited to lining of mouth", "deep pus-filled bump(s) in hair follicle(s)", "different colored streak on nail", "dry cracked skin between fingers", "dry scalp", "dry scaly skin sore(s)", "dry scaly thick skin", "dry skin", "dry skin in one area", "dry skin limited to scalp", "early grey hair", "eunuchoidism", "extra stretchy skin", "flaking of skin all over", "flaking of skin in one area", "flaky bump(s) all over", "flaky bump(s) in one area", "flaky bump(s) limited to elbows or knees", "flaky flat skin patch(es) in one area", "flaky on edges, raised skin patch(es) all over", "flaky on edges, raised skin patch(es) in one area", "flaky raised skin patch(es) all over", "flaky raised skin patch(es) in one area", "flaky raised skin patch(es) limited to elbows or knees", "flaky raised skin patch(es) limited to scalp", "flaky skin sore(s)", "flat skin patch(es) with clear borders all over", "flat skin patch(es) with clear borders in one area", "flat, light brown pigmented birthmarks", "fragile or thin skin", "fragile or thin skin all over", "fragile or thin skin in one area", "fragile skin", "generalized hyperkeratosis", "generalized plaques, poikiloderma", "generalized scaling of skin, sparing face and flexures", "generalized shiny wickham's striae papules", "generalized skin depigmentation, follicular", "grooves running across nail", "grooves running lengthwise down nail", "hair abnormality", "hair dryness", "hair finding", "hair sparse", "hard lumpy red rash doesn't go away", "hard skin sore(s)", "hive-like rash all over", "hive-like rash in one area", "hives", "increased amount of sweating", "irritated skin", "itching", "itching after bath", "itchy blister(s) all over", "itchy bump(s) all over", "itchy bump(s) in one area", "itchy scalp", "jaundice", "jaundice keeps coming back", "knoblike skin growth", "koebner's phenomenon", "koebnerization", "large bleeding blister(s) in one area", "large blister(s) all over", "large blister(s) in one area", "large blister(s) limited to skin creases", "large crusting blister(s) all over", "large crusting blister(s) in one area", "large darkened flat skin patch(es) all over", "large darkened flat skin patch(es) in one area", "large darker flaking of skin all over", "large darker flaking of skin in one area", "large deep pea-sized lump(s) in one area", "large elevated skin patch(es) all over", "large elevated skin patch(es) in one area", "large flaky blister(s) all over", "large flaky blister(s) in one area", "large flat skin patch(es) all over", "large flat skin patch(es) in one area", "large itchy blister(s) all over", "large itchy blister(s) in one area", "large raised flaking rash all over with clear borders", "large raised pea-sized lump(s) all over", "large raised pea-sized lump(s) in one area", "large red blister(s) in one area", "large red thick raised skin patch(es) under hair", "lengthwise skin sore(s)", "lichenification", "lightened skin", "localized hyperkeratosis", "localized papules, scaling, auspitz phenomenon", "localized plaques, auspitz phenomenon", "localized plaques, christmas tree distribution", "localized scaling of skin, sparing face / flexures", "localized shiny wickham's striae papules", "localized skin depigmentation, follicular", "loose hanging skin", "losing hair", "loss of hair color", "loss of skin color", "loss of skin color all over", "loss of skin color in one area", "lump on nailbed", "moist skin", "mottled skin", "muehrcke's nails", "multiple bruises of different ages", "multiple target-like or bullseye skin sore(s)", "nail color changing", "nail destruction", "nail doesn't look right", "nail getting thick", "nail is splitting lengthwise", "nail looks deformed", "nail looks dull", "nail looks milky", "nail loss", "nail not growing the way it should", "nail pulling away from cuticle", "nail ridge increase", "nail with jagged edge", "nail, blue lunulae", "nail, hutchinson's sign", "nails fragile or easily breakable", "nails look cloudy and yellow", "nails not growing very well", "nails turn black", "nails turning yellow", "no fingernail on pinky or baby toe", "oily skin", "oozing skin sore(s)", "open sore pea-sized lump(s) in one area", "open sore(s)", "open sore(s) in one area", "open sore(s) limited to area over heels or lower back", "open sore(s) limited to tail bone", "open sore(s) on skin", "open sore(s) with irregular borders", "open sores in hair follicle(s)", "orange skin discoloration", "pale skin", "partial loss of skin color all over", "pea-sized lump under skin on arm or leg", "pea-sized lump(s) with raised borders in one area", "peeling skin", "pinkish-red flat skin patch(es) in one area", "problem at roots of hair", "purple skin discoloration", "purplish bump(s) all over", "pus-filled bump(s) all over", "pus-filled bump(s) in hair follicle(s)", "pus-filled bump(s) in one area", "pus-filled infected lump or sore", "raised skin patch(es) with clear borders all over", "raised skin patch(es) with clear borders in one area", "rash after sun exposure in one area", "rash all over", "rash in one area", "rash limited to elbow or knees", "rash limited to legs or arms", "rash looks like bullseye that gets larger over time", "rash oozing fluid or pus in one area", "rash spreads from arms or legs to abdomen", "rash with open sores in one area", "red bump(s) in one area", "red bumps around hair follicles", "red clearly outlined flaking of skin all over", "red clearly outlined flaking of skin in one area", "red flaky bump(s) limited to scalp", "red flaky rash all over", "red flaky rash in one area", "red flat skin patch(es) all over", "red inflamed pus-filled bump(s) all over", "red or brown streak on nail", "red or purple flat spot(s) in one area", "red or purple flat spots all over", "red or purplish rash running across nose and cheeks", "red raised skin patch(es) all over", "red raised skin patch(es) in one area", "red rash all over", "red rash in one area", "red skin", "red sores on face caused by strep or staph bacteria", "reddish inflamed skin all over", "reddish-brown bump(s) all over", "reddish-brown bump(s) in one area", "reddish-brown flat spots all over", "reddish-brown flat spots in one area", "ring or arc shaped redness of skin in one area", "rough skin", "scaling, peeling, and flaking of skin", "scratch mark", "scratch marks all over", "scratch marks in one area", "see through skin", "shallow open sore(s)", "shiny skin", "short lasting rash", "shrinking or thinning of nail", "single blister", "single cyst", "single flaky raised skin patch on elbows or knees", "single flat discolored spot with clear borders", "single flat discolored spot with irregular borders", "single flat skin patch with clear borders", "single giant flat skin patch present at birth", "single glossy flat skin patch with spider veins", "single hairy flat skin patch present at birth", "single itchy flat skin patch", "single midline port-wine skin patch", "single multi-colored flat discolored spot", "single multi-colored pea-sized lump", "single pea-sized lump", "single pea-sized lump with irregular borders", "single port-wine skin patch", "single purple raised skin patch on arm or leg", "single raised pus-filled bump", "single red flat discolored spot", "single red raised skin patch", "single scar tissue skin growth", "single spider-like veins port-wine skin patch", "skin deposit", "skin destruction", "skin discoloration", "skin feels cold in one area", "skin feels too cold", "skin feels warm", "skin hurts", "skin infection", "skin infiltration", "skin lesion margin undulation", "skin lesion, fragility", "skin lesion, polygonal", "skin lesion, special", "skin scarring", "skin sore(s) developed at same time", "skin sore(s) developing at different times", "skin sore(s) oozing fluid or pus", "skin sore(s) varying in color", "skin tumor", "skin turgor decrease", "skin ulceration calcified nodule", "skin ulceration, demarcated", "skin ulceration, necrotic", "skin with smooth, soft appearance", "skin wound tender to touch", "small blistery rash all over", "small blistery rash in one area", "small flat discolored spot(s) all over", "small flat discolored spot(s) in one area", "small flat red or purple spots all over", "small glossy pea-sized lump(s) with spider veins in one area", "small grouped together blister(s) in one area", "small herpes-like blister(s) all over", "small herpes-like blister(s) in one area", "small itchy blister(s) in one area", "small pits on nail surface", "small raised bumpy rash all over", "small raised bumpy rash in one area", "small red bump(s) all over", "small red bump(s) that blend together all over", "small red bump(s) that blend together in one area", "small red colored spot under nail", "small red flaky bump(s) all over", "small red flat discolored spot(s) all over", "small red flat discolored spot(s) in one area", "small red inflamed pus-filled bump(s) all over", "smooth skin", "soft downy hair", "soft skin", "sore on skin hurts", "sore skin", "sore(s) with skin breaking down", "spider bite", "spider vein(s) around nails", "spider vein(s) in one area", "spider vein(s) limited to face", "spider vein(s) limited to inside eye", "spider vein(s) limited to inside mouth", "spider vein(s) limited to roof of mouth", "spider veins all over", "spotted darkened skin all over", "spotted darkened skin in one area", "star-shaped skin sore(s)", "stiff joints", "subcutaneous tophus", "sudden yellow pea-sized lump(s) all over", "sudden yellow pea-sized lump(s) in one area", "superficial skin movable", "sweating more on one side of body", "swollen raised skin patch(es)", "target-like or bullseye skin sore", "thick scar tissue", "thick yellow nail", "thin nails", "tick bite", "tightening of skin", "tingling and prickling around wound", "tiny red or purple spots in one area", "tiny red or purple spots limited to lining of mouth", "tough or thick skin all over", "tough or thick skin in one area", "tough or thick skin limited to between shoulder blades", "tough or thick skin limited to body folds", "tough or thick skin limited to hair follicle(s)", "tough or thick skin limited to head and face", "tough or thick skin limited to palms or soles of foot", "tough or thick skin sore", "tough or thick skin sores", "tuberous xanthoma", "turning blue", "vein-like darkened skin all over", "vein-like darkened skin in one area", "very sensitive to pain", "very thin hair", "wart-like skin sore(s)", "white flat skin patch(es) limited to inside mouth", "white lines go across nail", "white or lighter patch(es) of skin", "white-centered bump(s) all over", "whitehead(s) and blackhead(s) in one area", "whitish-flesh colored bump(s) all over", "whitish-flesh colored bump(s) in one area", "whole nail turned white", "widespread flaky flat skin patch(es)", "wound pain", "wrinkled skin", "yellow pea-sized lump(s) all over", "yellow pea-sized lump(s) all over on elbows or knees", "yellow pea-sized lump(s) in one area", "yellow pea-sized lump(s) limited to elbows or knees", "yellow raised skin rash", "yellow skin discoloration", "yellow-ringed, flat skin patch(es) in one area"
 ];
 
-// Mock patient name
-const MOCK_PATIENT_NAME = "Jane Doe";
+// Mock patient name - retrieve from localStorage if available
+const MOCK_PATIENT_NAME_FALLBACK = "Jane Doe";
+
 
 export default function PreconsultationPage() {
   // Main consultation type state
   const [consultationType, setConsultationType] = useState<'general' | 'skin' | null>(null);
+  const [patientName, setPatientName] = useState(MOCK_PATIENT_NAME_FALLBACK);
+
 
   // General Consultation State
   const [currentVitalIndex, setCurrentVitalIndex] = useState(0);
@@ -139,6 +142,19 @@ export default function PreconsultationPage() {
   const [selectedSkinArea, setSelectedSkinArea] = useState<{id: string; label: string} | null>(null);
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [symptomSearchTerm, setSymptomSearchTerm] = useState('');
+
+  useEffect(() => {
+    try {
+      const sessionString = localStorage.getItem('currentUserSession');
+      if (sessionString) {
+        const session = JSON.parse(sessionString);
+        setPatientName(session.fullName || session.username || MOCK_PATIENT_NAME_FALLBACK);
+      }
+    } catch (error) {
+      console.error("Error retrieving patient name from localStorage:", error);
+      setPatientName(MOCK_PATIENT_NAME_FALLBACK);
+    }
+  }, []);
 
   const filteredSkinSymptoms = useMemo(() => {
     if (!symptomSearchTerm) return ALL_SKIN_SYMPTOMS;
@@ -194,9 +210,6 @@ export default function PreconsultationPage() {
   };
   
   const handlePainLevelSubmit = (painNumericValue: string) => {
-    // painNumericValue is "1", "2", etc. from PainLevelStepComponent options
-    // painLevel state (for display) is "1 - No pain", "2 - Mild pain", etc.
-    // This is set via setPainLevel prop in PainLevelStepComponent
     if (parseInt(painNumericValue, 10) > 1) {
       setPainSubStep('generalLocation');
     } else { 
@@ -222,12 +235,9 @@ export default function PreconsultationPage() {
   };
 
   const handleVitalSubmit = (vitalId: string, value: string) => {
-    if (vitalId !== 'painLevel') { // painLevel value itself is handled by setPainLevel
+    if (vitalId !== 'painLevel') { 
        setVitalsData(prev => ({ ...prev, [vitalId]: value }));
     }
-    // If it's the painLevel step, the onNext from PainLevelStepComponent calls handlePainLevelSubmit,
-    // which then calls proceedToNextVitalOrChat (or sets painSubStep).
-    // So, only call proceedToNextVitalOrChat for non-pain steps here.
     if (vitalId !== 'painLevel') {
         proceedToNextVitalOrChat();
     }
@@ -243,11 +253,10 @@ export default function PreconsultationPage() {
   };
 
   const formatVitalsContext = (): string => {
-    let context = `Patient Name: ${MOCK_PATIENT_NAME}\nPatient Vitals for General Preconsultation:\n`;
+    let context = `Patient Name: ${patientName}\nPatient Vitals for General Preconsultation:\n`;
     VITAL_STEPS_CONFIG.forEach(step => {
       if (vitalsData[step.id]) {
         context += `- ${step.label}: ${vitalsData[step.id]}\n`;
-        // For painLevel, the actual value like "3 - Moderate pain" is stored in vitalsData.painLevel
         if (step.id === 'painLevel' && vitalsData.painGeneralLocation && vitalsData.painGeneralLocation !== 'N/A' && vitalsData.painGeneralLocation !== 'Skipped') {
           context += `  - General Pain Location: ${vitalsData.painGeneralLocation}\n`;
           if (vitalsData.painSpecificLocation && vitalsData.painSpecificLocation !== 'N/A' && vitalsData.painSpecificLocation !== 'Skipped' && vitalsData.painSpecificLocation !== 'N/A (or general body ache)') {
@@ -315,13 +324,12 @@ export default function PreconsultationPage() {
   const handleProceedToSkinChat = () => {
     if (selectedSymptoms.length === 0) {
       // Optionally show a message to select at least one symptom
-      // For now, allow proceeding even without symptoms
     }
     setSkinConsultStep('chat');
   };
   
   const formatSkinContext = (): string => {
-    let context = `Patient Name: ${MOCK_PATIENT_NAME}\nPatient is seeking consultation for a skin-related issue.\n`;
+    let context = `Patient Name: ${patientName}\nPatient is seeking consultation for a skin-related issue.\n`;
     if (selectedSkinMainCategory) {
       context += `- Main Category: ${selectedSkinMainCategory.label}\n`;
     }
@@ -337,40 +345,42 @@ export default function PreconsultationPage() {
     return context.trim();
   };
 
-  const renderConsultationTypeSelection = () => (
-    <Card className="w-full max-w-md mx-auto shadow-xl">
-      <CardHeader className="text-center">
-        <CardTitle className="flex items-center justify-center gap-2 text-2xl">
-          <Stethoscope className="h-7 w-7 text-primary" />
-          Preconsultation Options
+  const renderInitialChoiceCard = () => (
+    <Card className="w-full max-w-lg mx-auto shadow-xl rounded-lg">
+      <CardHeader className="text-center pt-8">
+        <UserRound className="h-12 w-12 text-primary mx-auto mb-4" />
+        <CardTitle className="text-2xl md:text-3xl font-semibold">
+          Welcome, {patientName}!
         </CardTitle>
-        <CardDescription>Please choose the type of preconsultation you need.</CardDescription>
+        <CardDescription className="text-base md:text-lg text-muted-foreground mt-2 px-4">
+          To best prepare for your consultation, please choose how you'd like to begin.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-6 md:p-8">
         <Button 
           onClick={() => handleSelectConsultationType('general')} 
-          className="w-full h-auto py-4 text-lg flex flex-col items-center text-center" 
-          variant="outline"
+          className="w-full h-auto py-4 text-base md:text-lg flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow" 
+          variant="default"
         >
-          <div className="flex items-center">
+          <div className="flex items-center mb-1">
             <BriefcaseMedical className="mr-3 h-6 w-6" />
-            <span>General Consultation</span>
+            <span>Let's start with your vitals first.</span>
           </div>
-          <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-4 max-w-xs">
-            For vital signs check-up and general health questions.
+          <p className="text-xs font-normal normal-case text-primary-foreground/90 mt-1 px-2 max-w-xs">
+            For general health questions & vital signs.
           </p>
         </Button>
         <Button 
           onClick={() => handleSelectConsultationType('skin')} 
-          className="w-full h-auto py-4 text-lg flex flex-col items-center text-center" 
+          className="w-full h-auto py-4 text-base md:text-lg flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow" 
           variant="outline"
         >
-           <div className="flex items-center">
-            <Sparkles className="mr-3 h-6 w-6" /> 
-            <span>Skin Condition Consultation</span>
+           <div className="flex items-center mb-1">
+            <Sparkles className="mr-3 h-6 w-6 text-primary" /> 
+            <span>I have a skin, hair, or nail concern.</span>
            </div>
-           <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-4 max-w-xs">
-             For skin, hair, or nail related concerns.
+           <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-2 max-w-xs">
+             Dedicated flow for dermatological issues.
            </p>
         </Button>
       </CardContent>
@@ -479,77 +489,79 @@ export default function PreconsultationPage() {
   };
   
   return (
-    <div className="flex flex-col min-h-[calc(100vh-theme(spacing.14)-theme(spacing.12)-theme(spacing.2))] p-4 md:p-6">
-      <div className="mb-6 flex flex-col gap-y-4">
-        {/* Top Row: Change Consultation Type button (conditional) */}
-        {consultationType && (
-          <div className="flex justify-end w-full">
-            <Button variant="outline" onClick={() => { setConsultationType(null); resetGeneralConsultation(); resetSkinConsultation(); }}>
-              Change Consultation Type
-            </Button>
-          </div>
+    <div className="flex flex-col min-h-[calc(100vh-theme(spacing.14)-theme(spacing.12)-theme(spacing.2))] p-4 md:p-6 items-center">
+      {/* Header Section */}
+      <div className="flex items-center justify-between w-full max-w-5xl mb-8 px-2">
+        <Button variant="outline" asChild>
+          <Link href="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Home
+          </Link>
+        </Button>
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2 mx-4 text-center">
+          <Stethoscope className="h-7 w-7 md:h-8 md:w-8 text-primary" />
+          AI Preconsultation
+        </h1>
+        {consultationType ? (
+          <Button 
+            variant="outline" 
+            onClick={() => { 
+              setConsultationType(null); 
+              resetGeneralConsultation(); 
+              resetSkinConsultation(); 
+            }}
+            className="min-w-[150px] text-center" // Ensure button has some width
+          >
+            Change Type
+          </Button>
+        ) : (
+          <div className="min-w-[150px]" /> // Placeholder to maintain balance
         )}
-
-        {/* Main Header Row: Back button and Centered Title */}
-        <div className="relative flex items-center justify-center w-full">
-          {/* Back to Home Button - Aligned Left */}
-          <div className="absolute left-0 top-1/2 -translate-y-1/2">
-            <Button variant="outline" asChild>
-              <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
-
-          {/* AI Preconsultation Title - Centered */}
-          <h1 className="text-3xl font-bold text-foreground flex items-center gap-2 text-center mx-auto">
-            <Stethoscope className="h-8 w-8 text-primary" />
-            AI Preconsultation
-          </h1>
-        </div>
       </div>
 
-      {!consultationType && renderConsultationTypeSelection()}
+      {/* Content Section */}
+      <div className="w-full flex-1 flex flex-col items-center">
+        {!consultationType && renderInitialChoiceCard()}
 
-      {consultationType === 'general' && (
-        <>
-          {!allVitalsCollected && ActiveVitalStepComponent && currentVitalInfo ? (
-            <Card className="w-full max-w-lg mx-auto shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <VitalCardIconComponent className="h-6 w-6 text-primary" />
-                  {vitalCardTitle}
-                </CardTitle>
-                {vitalCardDescription && <CardDescription>{vitalCardDescription}</CardDescription>}
-              </CardHeader>
-              <CardContent>
-                <ActiveVitalStepComponent {...vitalComponentProps} />
-              </CardContent>
-              <CardFooter className="text-xs text-muted-foreground">
-                 Step {isPainStep ? `${VITAL_STEPS_CONFIG.findIndex(s => s.id === 'painLevel') + 1} (Pain - ${painSubStep})` : currentVitalIndex + 1} of {VITAL_STEPS_CONFIG.length}
-              </CardFooter>
-            </Card>
-          ) : (
-            <div className="flex-1 min-h-0">
-              <ChatWindow initialPatientContext={formatVitalsContext()} patientName={MOCK_PATIENT_NAME} />
-            </div>
-          )}
-        </>
-      )}
+        {consultationType === 'general' && (
+          <>
+            {!allVitalsCollected && ActiveVitalStepComponent && currentVitalInfo ? (
+              <Card className="w-full max-w-lg mx-auto shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <VitalCardIconComponent className="h-6 w-6 text-primary" />
+                    {vitalCardTitle}
+                  </CardTitle>
+                  {vitalCardDescription && <CardDescription>{vitalCardDescription}</CardDescription>}
+                </CardHeader>
+                <CardContent>
+                  <ActiveVitalStepComponent {...vitalComponentProps} />
+                </CardContent>
+                <CardFooter className="text-xs text-muted-foreground">
+                   Step {isPainStep ? `${VITAL_STEPS_CONFIG.findIndex(s => s.id === 'painLevel') + 1} (Pain - ${painSubStep})` : currentVitalIndex + 1} of {VITAL_STEPS_CONFIG.length}
+                </CardFooter>
+              </Card>
+            ) : (
+              <div className="w-full max-w-3xl flex-1 min-h-0">
+                <ChatWindow initialPatientContext={formatVitalsContext()} patientName={patientName} />
+              </div>
+            )}
+          </>
+        )}
 
-      {consultationType === 'skin' && (
-        <>
-          {skinConsultStep === 'category' && renderSkinCategorySelection()}
-          {skinConsultStep === 'subCategory' && renderSkinSubCategorySelection()}
-          {skinConsultStep === 'symptomSelection' && renderSymptomSelection()}
-          {skinConsultStep === 'chat' && (
-            <div className="flex-1 min-h-0">
-              <ChatWindow initialPatientContext={formatSkinContext()} patientName={MOCK_PATIENT_NAME} />
-            </div>
-          )}
-        </>
-      )}
+        {consultationType === 'skin' && (
+          <>
+            {skinConsultStep === 'category' && renderSkinCategorySelection()}
+            {skinConsultStep === 'subCategory' && renderSkinSubCategorySelection()}
+            {skinConsultStep === 'symptomSelection' && renderSymptomSelection()}
+            {skinConsultStep === 'chat' && (
+              <div className="w-full max-w-3xl flex-1 min-h-0">
+                <ChatWindow initialPatientContext={formatSkinContext()} patientName={patientName} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
