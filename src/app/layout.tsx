@@ -3,7 +3,7 @@
 
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteSidebarContent from '@/components/layout/SiteSidebarContent';
 import DoctorSidebarContent from '@/components/layout/DoctorSidebarContent';
@@ -51,14 +51,13 @@ export default function RootLayout({
       const sessionString = localStorage.getItem(SESSION_STORAGE_KEY);
       if (sessionString) {
         const session = JSON.parse(sessionString);
-        // Robust check for valid session and role
         if (session && typeof session === 'object' && session.role) {
           setCurrentUserRole(session.role as UserRole);
           setCurrentUserName(session.fullName || session.username || null);
         } else {
           setCurrentUserRole(null);
           setCurrentUserName(null);
-          localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up invalid session
+          localStorage.removeItem(SESSION_STORAGE_KEY); 
         }
       } else {
         setCurrentUserRole(null);
@@ -68,7 +67,7 @@ export default function RootLayout({
       console.error("Error reading/parsing currentUserSession from localStorage:", error);
       setCurrentUserRole(null);
       setCurrentUserName(null);
-      localStorage.removeItem(SESSION_STORAGE_KEY); // Clean up potentially corrupted session
+      localStorage.removeItem(SESSION_STORAGE_KEY); 
     }
     setIsLoading(false);
   }, []);
@@ -114,8 +113,6 @@ export default function RootLayout({
   }, [updateAuthStatus, updatePlatformSettings]);
 
   useEffect(() => {
-    // Re-check auth status on navigation, e.g., if user hits back/forward to login page
-    // This can help if the authChange event is missed or if state gets out of sync
     updateAuthStatus();
   }, [pathname, updateAuthStatus]);
   
@@ -150,9 +147,9 @@ export default function RootLayout({
               {platformName} is currently undergoing scheduled maintenance. We'll be back shortly!
             </p>
             {currentUserRole === 'admin' && (
-                <Link href="/admin-dashboard/platform-settings" className="text-sm text-accent hover:underline">
+                <NextLink href="/admin-dashboard/platform-settings" className="text-sm text-accent hover:underline">
                     Go to Admin Settings to disable Maintenance Mode
-                </Link>
+                </NextLink>
             )}
           </div>
           <Toaster />
@@ -160,15 +157,17 @@ export default function RootLayout({
       </html>
     );
   }
+  
+  const isLandingPage = pathname === '/';
 
   if (!currentUserRole && !isLoading) { 
-    const unauthKey = `unauthenticated-${pathname}`; // Key changes on path to help re-renders if needed
+    const unauthKey = `unauthenticated-${pathname}`; 
     return (
       <html lang="en" suppressHydrationWarning key={unauthKey}>
         <head><title>{platformName} - Welcome</title></head>
         <body key="unauthenticated-body-wrapper" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
-          {children}
+          {children} {/* Landing page or Login page, no sidebar */}
         </body>
       </html>
     );
@@ -192,8 +191,6 @@ export default function RootLayout({
         break;
     }
   } else {
-     // Fallback: Should not be reached if !currentUserRole && !isLoading handles unauth view
-     // but as a safeguard, render children in a simple body.
      const fallbackKey = `fallback-unauth-${pathname}`;
      return (
       <html lang="en" suppressHydrationWarning key={fallbackKey}>
@@ -206,19 +203,26 @@ export default function RootLayout({
     );
   }
   
+  const authenticatedLayoutKey = `authenticated-${currentUserRole}-${pathname}-${isLandingPage}`;
+
   return (
-    <html lang="en" suppressHydrationWarning key={`authenticated-${currentUserRole}-${pathname}`}>
+    <html lang="en" suppressHydrationWarning key={authenticatedLayoutKey}>
       <head><title>{platformName} - {currentUserRole ? `${currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)} Portal` : 'Platform'}</title></head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
-        <SidebarProvider defaultOpen={true} key={`${currentUserRole}-sidebar-provider`}>
+        <SidebarProvider defaultOpen={!isLandingPage} key={`${currentUserRole}-sidebar-provider-${isLandingPage}`}>
           <div className="flex min-h-screen w-full bg-background">
-            {SidebarContentComponent && (
-              <Sidebar className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
+            {!isLandingPage && SidebarContentComponent && (
+              <Sidebar key={`sidebar-instance-${currentUserRole}`} className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
                 <SidebarContentComponent key={`sidebar-content-${currentUserRole}`} />
               </Sidebar>
             )}
-            <SidebarInset className="flex flex-col flex-1">
-              <SiteHeader key={`site-header-${currentUserRole}-${currentUserName}`} userName={currentUserName} userRole={currentUserRole} />
+            <SidebarInset className={cn("flex flex-col flex-1", isLandingPage && "md:ml-0")}> {/* Basic adjustment for landing page */}
+              <SiteHeader 
+                key={`site-header-${currentUserRole}-${currentUserName}-${isLandingPage}`} 
+                userName={currentUserName} 
+                userRole={currentUserRole}
+                isOnLandingPage={isLandingPage} 
+              />
               <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
                 {children}
               </main>
@@ -230,10 +234,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-// Helper Link component for maintenance page (already present)
-const Link = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
-  <NextLink href={href} legacyBehavior>
-    <a className={className}>{children}</a>
-  </NextLink>
-);

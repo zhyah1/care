@@ -14,13 +14,14 @@ import { useEffect, useState } from 'react';
 interface SiteHeaderProps {
   userName?: string | null;
   userRole?: 'patient' | 'doctor' | 'hospital' | 'admin' | null;
+  isOnLandingPage?: boolean; // New prop
 }
 
 const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
-const SESSION_STORAGE_KEY = 'currentUserSession'; // Ensure this matches layout and login
+const SESSION_STORAGE_KEY = 'currentUserSession'; 
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
-export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
+export default function SiteHeader({ userName, userRole, isOnLandingPage = false }: SiteHeaderProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [platformName, setPlatformName] = useState(DEFAULT_PLATFORM_NAME);
@@ -41,13 +42,12 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
       }
     };
 
-    updatePlatformName(); // Initial load
+    updatePlatformName(); 
     
-    // Listen for settings changes from other components/tabs
-    const handleSettingsChange = (event: Event) => { // Custom event
+    const handleSettingsChange = (event: Event) => { 
       updatePlatformName();
     };
-    const handleStorageChange = (event: StorageEvent) => { // Cross-tab storage event
+    const handleStorageChange = (event: StorageEvent) => { 
       if (event.key === PLATFORM_SETTINGS_KEY) {
         updatePlatformName();
       }
@@ -68,13 +68,13 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
   const handleLogout = () => {
     try {
       localStorage.removeItem(SESSION_STORAGE_KEY);
-      window.dispatchEvent(new CustomEvent('authChange')); // Crucial for layout update
+      window.dispatchEvent(new CustomEvent('authChange')); 
       toast({ title: "Signed Out", description: "You have been successfully signed out." });
-      router.push('/login'); // Navigate to login after logout
+      router.push('/login'); 
     } catch (error) {
       console.error("Error during logout:", error);
       toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
-      router.push('/login'); // Still attempt to navigate
+      router.push('/login'); 
     }
   };
   
@@ -88,12 +88,16 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
   } else if (userRole === 'admin') {
     dashboardLink = '/admin-dashboard';
   }
+  // If on landing page, the main link should also go to landing, unless a specific dashboard is more appropriate for logged-in users.
+  // For simplicity, if logged in and on landing, clicking logo might go to dashboard.
+  // If logged out or on landing page, clicking logo goes to '/'.
+  const headerLogoLink = isOnLandingPage && !userRole ? "/" : dashboardLink;
 
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
-      <SidebarTrigger className="md:hidden" />
-      <Link href={dashboardLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
+      {!isOnLandingPage && <SidebarTrigger className="md:hidden" />} {/* Conditionally render SidebarTrigger */}
+      <Link href={headerLogoLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
         {platformName}
       </Link>
       <div className="relative ml-auto flex-1 md:grow-0">
@@ -122,8 +126,6 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
               </Link>
             </DropdownMenuItem>
           )}
-          {/* Add links for doctor/hospital/admin profiles if they exist later */}
-          {/* For now, settings is generic */}
           <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
             <Settings className="h-4 w-4" /> Settings
           </DropdownMenuItem>
