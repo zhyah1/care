@@ -480,23 +480,33 @@ export default function PreconsultationPage() {
   
   return (
     <div className="flex flex-col min-h-[calc(100vh-theme(spacing.14)-theme(spacing.12)-theme(spacing.2))] p-4 md:p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
-          <Stethoscope className="h-8 w-8 text-primary" />
-          AI Preconsultation
-        </h1>
-        <div className="flex items-center gap-2">
-            <Button variant="outline" asChild>
-                <Link href="/">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Home
-                </Link>
-            </Button>
-            {consultationType && (
+      <div className="mb-6 flex flex-col gap-y-4">
+        {/* Top Row: Change Consultation Type button (conditional) */}
+        {consultationType && (
+          <div className="flex justify-end w-full">
             <Button variant="outline" onClick={() => { setConsultationType(null); resetGeneralConsultation(); resetSkinConsultation(); }}>
-                Change Consultation Type
+              Change Consultation Type
             </Button>
-            )}
+          </div>
+        )}
+
+        {/* Main Header Row: Back button and Centered Title */}
+        <div className="relative flex items-center justify-center w-full">
+          {/* Back to Home Button - Aligned Left */}
+          <div className="absolute left-0 top-1/2 -translate-y-1/2">
+            <Button variant="outline" asChild>
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+              </Link>
+            </Button>
+          </div>
+
+          {/* AI Preconsultation Title - Centered */}
+          <h1 className="text-3xl font-bold text-foreground flex items-center gap-2 text-center mx-auto">
+            <Stethoscope className="h-8 w-8 text-primary" />
+            AI Preconsultation
+          </h1>
         </div>
       </div>
 
