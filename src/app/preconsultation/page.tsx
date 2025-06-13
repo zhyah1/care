@@ -357,29 +357,35 @@ export default function PreconsultationPage() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 p-6 md:p-8">
-        <Button 
-          onClick={() => handleSelectConsultationType('general')} 
-          className="w-full h-auto py-4 text-base md:text-lg flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow" 
+        <Button
+          onClick={() => handleSelectConsultationType('general')}
+          className="w-full h-auto py-4 flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow"
           variant="default"
         >
           <div className="flex items-center mb-1">
             <BriefcaseMedical className="mr-3 h-6 w-6" />
-            <span>Let's start with your vitals first.</span>
+            <span className="text-lg font-semibold">General Consultation</span>
           </div>
-          <p className="text-xs font-normal normal-case text-primary-foreground/90 mt-1 px-2 max-w-xs">
+          <p className="text-sm text-primary-foreground/90 mb-1">
+            Let's start with your vitals first.
+          </p>
+          <p className="text-xs font-normal normal-case text-primary-foreground/80 mt-1 px-2 max-w-xs">
             For general health questions & vital signs.
           </p>
         </Button>
-        <Button 
-          onClick={() => handleSelectConsultationType('skin')} 
-          className="w-full h-auto py-4 text-base md:text-lg flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow" 
+        <Button
+          onClick={() => handleSelectConsultationType('skin')}
+          className="w-full h-auto py-4 flex flex-col items-center text-center rounded-md shadow-sm hover:shadow-md transition-shadow"
           variant="outline"
         >
            <div className="flex items-center mb-1">
-            <Sparkles className="mr-3 h-6 w-6 text-primary" /> 
-            <span>I have a skin, hair, or nail concern.</span>
+            <Sparkles className="mr-3 h-6 w-6 text-primary" />
+            <span className="text-lg font-semibold">Skin Condition Consultation</span>
            </div>
-           <p className="text-xs font-normal normal-case text-muted-foreground mt-1 px-2 max-w-xs">
+           <p className="text-sm text-muted-foreground mb-1">
+            I have a skin, hair, or nail concern.
+           </p>
+           <p className="text-xs font-normal normal-case text-muted-foreground/80 mt-1 px-2 max-w-xs">
              Dedicated flow for dermatological issues.
            </p>
         </Button>
@@ -491,32 +497,34 @@ export default function PreconsultationPage() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-theme(spacing.14)-theme(spacing.12)-theme(spacing.2))] p-4 md:p-6 items-center">
       {/* Header Section */}
-      <div className="flex items-center justify-between w-full max-w-5xl mb-8 px-2">
-        <Button variant="outline" asChild>
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Home
-          </Link>
-        </Button>
-        <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2 mx-4 text-center">
-          <Stethoscope className="h-7 w-7 md:h-8 md:w-8 text-primary" />
-          AI Preconsultation
-        </h1>
-        {consultationType ? (
-          <Button 
-            variant="outline" 
-            onClick={() => { 
-              setConsultationType(null); 
-              resetGeneralConsultation(); 
-              resetSkinConsultation(); 
-            }}
-            className="min-w-[150px] text-center" // Ensure button has some width
-          >
-            Change Type
+      <div className="w-full max-w-5xl mb-8 px-2">
+        <div className="flex items-center justify-between w-full">
+          <Button variant="outline" asChild>
+            <Link href="/">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Home
+            </Link>
           </Button>
-        ) : (
-          <div className="min-w-[150px]" /> // Placeholder to maintain balance
-        )}
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2 mx-4 text-center flex-1 justify-center">
+            <Stethoscope className="h-7 w-7 md:h-8 md:w-8 text-primary" />
+            AI Preconsultation
+          </h1>
+          {consultationType ? (
+            <Button 
+              variant="outline" 
+              onClick={() => { 
+                setConsultationType(null); 
+                resetGeneralConsultation(); 
+                resetSkinConsultation(); 
+              }}
+              className="min-w-[150px] text-center"
+            >
+              Change Type
+            </Button>
+          ) : (
+            <div className="min-w-[150px]" /> 
+          )}
+        </div>
       </div>
 
       {/* Content Section */}
