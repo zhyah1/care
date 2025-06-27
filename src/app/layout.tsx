@@ -3,7 +3,7 @@
 
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteSidebarContent from '@/components/layout/SiteSidebarContent';
 import DoctorSidebarContent from '@/components/layout/DoctorSidebarContent';
@@ -12,10 +12,9 @@ import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState, useCallback } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { usePathname } from 'next/navigation';
-import { Shield } from 'lucide-react';
-import NextLink from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+import type { User } from '@supabase/supabase-js';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -27,201 +26,150 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
-const SESSION_STORAGE_KEY = 'currentUserSession';
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
 type UserRole = 'patient' | 'doctor' | 'hospital' | 'admin';
+
+interface Profile {
+  full_name: string;
+  role: UserRole;
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [currentUserRole, setCurrentUserRole] = useState<UserRole | null>(null);
-  const [currentUserName, setCurrentUserName] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
-  const [platformName, setPlatformNameState] = useState(DEFAULT_PLATFORM_NAME);
   const pathname = usePathname();
+  const router = useRouter();
+  const supabase = createClient();
 
-  const updateAuthStatus = useCallback(() => {
-    setIsLoading(true);
-    try {
-      const sessionString = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (sessionString) {
-        const session = JSON.parse(sessionString);
-        if (session && typeof session === 'object' && session.role) {
-          setCurrentUserRole(session.role as UserRole);
-          setCurrentUserName(session.fullName || session.username || null);
-        } else {
-          setCurrentUserRole(null);
-          setCurrentUserName(null);
-          localStorage.removeItem(SESSION_STORAGE_KEY); 
-        }
+  const handleAuthStateChange = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const user = session?.user ?? null;
+    
+    if (user && user.id === currentUser?.id) {
+       setIsLoading(false);
+       return;
+    }
+    
+    setCurrentUser(user);
+
+    if (user) {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', user.id)
+        .single();
+      
+      if (error) {
+        console.error('Error fetching profile:', error.message);
+        setProfile(null);
       } else {
-        setCurrentUserRole(null);
-        setCurrentUserName(null);
+        setProfile(data as Profile);
+        const userRole = (data as Profile)?.role;
+        // Redirect if on a public page after login
+        if (pathname === '/login' || pathname === '/') {
+          let redirectPath = '/dashboard'; // Default for patient
+          switch (userRole) {
+            case 'doctor': redirectPath = '/doctor-dashboard'; break;
+            case 'hospital': redirectPath = '/hospital-dashboard'; break;
+            case 'admin': redirectPath = '/admin-dashboard'; break;
+          }
+          router.replace(redirectPath);
+        }
       }
-    } catch (error) {
-      console.error("Error reading/parsing currentUserSession from localStorage:", error);
-      setCurrentUserRole(null);
-      setCurrentUserName(null);
-      localStorage.removeItem(SESSION_STORAGE_KEY); 
+    } else {
+      setProfile(null);
+      const isProtectedRoute = !['/login', '/'].includes(pathname);
+      if (isProtectedRoute) {
+        router.replace('/login');
+      }
     }
     setIsLoading(false);
-  }, []);
+  }, [supabase, pathname, router, currentUser?.id]);
 
-  const updatePlatformSettings = useCallback(() => {
-    try {
-      const storedSettings = localStorage.getItem(PLATFORM_SETTINGS_KEY);
-      if (storedSettings) {
-        const settings = JSON.parse(storedSettings);
-        setIsMaintenanceMode(settings.maintenanceMode || false);
-        setPlatformNameState(settings.platformName || DEFAULT_PLATFORM_NAME);
-      } else {
-        setIsMaintenanceMode(false);
-        setPlatformNameState(DEFAULT_PLATFORM_NAME);
-      }
-    } catch (error) {
-      console.error("Error reading platform settings from localStorage:", error);
-      setIsMaintenanceMode(false);
-      setPlatformNameState(DEFAULT_PLATFORM_NAME);
-    }
-  }, []);
 
   useEffect(() => {
-    updateAuthStatus();
-    updatePlatformSettings();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoading(true);
+      handleAuthStateChange();
+    });
 
-    const handleAuthChange = () => updateAuthStatus();
-    const handleSettingsChange = () => updatePlatformSettings();
-    const handleStorageEvent = (event: StorageEvent) => {
-      if (event.key === SESSION_STORAGE_KEY) updateAuthStatus();
-      if (event.key === PLATFORM_SETTINGS_KEY) updatePlatformSettings();
-    };
-
-    window.addEventListener('authChange', handleAuthChange);
-    window.addEventListener('settingsChange', handleSettingsChange);
-    window.addEventListener('storage', handleStorageEvent);
+    // Initial check
+    handleAuthStateChange();
 
     return () => {
-      window.removeEventListener('authChange', handleAuthChange);
-      window.removeEventListener('settingsChange', handleSettingsChange);
-      window.removeEventListener('storage', handleStorageEvent);
+      subscription?.unsubscribe();
     };
-  }, [updateAuthStatus, updatePlatformSettings]);
+  }, [handleAuthStateChange, supabase]);
 
-  useEffect(() => {
-    updateAuthStatus();
-  }, [pathname, updateAuthStatus]);
-  
 
   if (isLoading) {
     return (
-      <html lang="en" suppressHydrationWarning key="loading-html-wrapper">
-        <head><title>{platformName} - Loading...</title></head>
+      <html lang="en" suppressHydrationWarning>
+        <head><title>{`${DEFAULT_PLATFORM_NAME} - Loading...`}</title></head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <div className="flex flex-col items-center justify-center min-h-screen p-4 space-y-4">
-            <Skeleton className="h-12 w-1/2" />
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-64 w-full max-w-md" />
+             <div className="flex items-center gap-2 text-2xl font-semibold text-primary">
+                <svg className="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>{DEFAULT_PLATFORM_NAME}</span>
+            </div>
+            <p className="text-muted-foreground">Loading your session...</p>
           </div>
           <Toaster />
         </body>
       </html>
     );
   }
-
-  const isAdminRoute = pathname.startsWith('/admin-dashboard');
-  if (isMaintenanceMode && currentUserRole !== 'admin' && !isAdminRoute) {
-    const maintenanceKey = `maintenance-${isMaintenanceMode}-${currentUserRole === 'admin'}`;
+  
+  const isPublicPage = ['/', '/login'].includes(pathname);
+  
+  if (!currentUser || isPublicPage) {
     return (
-      <html lang="en" suppressHydrationWarning key={maintenanceKey}>
-        <head><title>{platformName} - Under Maintenance</title></head>
+      <html lang="en" suppressHydrationWarning>
+        <head><title>{`${DEFAULT_PLATFORM_NAME} - Welcome`}</title></head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
-          <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
-            <Shield className="h-20 w-20 text-primary mb-6" />
-            <h1 className="text-3xl font-bold text-foreground mb-4">Under Maintenance</h1>
-            <p className="text-lg text-muted-foreground mb-8">
-              {platformName} is currently undergoing scheduled maintenance. We'll be back shortly!
-            </p>
-            {currentUserRole === 'admin' && (
-                <NextLink href="/admin-dashboard/platform-settings" className="text-sm text-accent hover:underline">
-                    Go to Admin Settings to disable Maintenance Mode
-                </NextLink>
-            )}
-          </div>
-          <Toaster />
-        </body>
-      </html>
-    );
-  }
-  
-  const isLandingPage = pathname === '/';
-
-  if (!currentUserRole && !isLoading) { 
-    const unauthKey = `unauthenticated-${pathname}`; 
-    return (
-      <html lang="en" suppressHydrationWarning key={unauthKey}>
-        <head><title>{platformName} - Welcome</title></head>
-        <body key="unauthenticated-body-wrapper" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
-          <Toaster />
-          {children} {/* Landing page or Login page, no sidebar */}
-        </body>
-      </html>
-    );
-  }
-  
-  let SidebarContentComponent;
-  if (currentUserRole) {
-    switch (currentUserRole) {
-      case 'doctor':
-        SidebarContentComponent = DoctorSidebarContent;
-        break;
-      case 'hospital':
-        SidebarContentComponent = HospitalSidebarContent;
-        break;
-      case 'admin':
-        SidebarContentComponent = AdminSidebarContent;
-        break;
-      case 'patient':
-      default:
-        SidebarContentComponent = SiteSidebarContent;
-        break;
-    }
-  } else {
-     const fallbackKey = `fallback-unauth-${pathname}`;
-     return (
-      <html lang="en" suppressHydrationWarning key={fallbackKey}>
-        <head><title>{platformName} - Error</title></head>
-        <body key="fallback-unauthenticated-body-wrapper" className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
           {children}
         </body>
       </html>
     );
   }
+
+  let SidebarContentComponent;
+  const userRole = profile?.role;
+  switch (userRole) {
+    case 'doctor': SidebarContentComponent = DoctorSidebarContent; break;
+    case 'hospital': SidebarContentComponent = HospitalSidebarContent; break;
+    case 'admin': SidebarContentComponent = AdminSidebarContent; break;
+    case 'patient':
+    default:
+      SidebarContentComponent = SiteSidebarContent;
+      break;
+  }
   
-  const authenticatedLayoutKey = `authenticated-${currentUserRole}-${pathname}-${isLandingPage}`;
+  const pageTitle = `${DEFAULT_PLATFORM_NAME} - ${userRole ? (userRole.charAt(0).toUpperCase() + userRole.slice(1)) : 'Portal'}`;
 
   return (
-    <html lang="en" suppressHydrationWarning key={authenticatedLayoutKey}>
-      <head><title>{platformName} - {currentUserRole ? `${currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1)} Portal` : 'Platform'}</title></head>
+    <html lang="en" suppressHydrationWarning>
+      <head><title>{pageTitle}</title></head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
-        <SidebarProvider defaultOpen={!isLandingPage} key={`${currentUserRole}-sidebar-provider-${isLandingPage}`}>
+        <SidebarProvider>
           <div className="flex min-h-screen w-full bg-background">
-            {!isLandingPage && SidebarContentComponent && (
-              <Sidebar key={`sidebar-instance-${currentUserRole}`} className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
-                <SidebarContentComponent key={`sidebar-content-${currentUserRole}`} />
-              </Sidebar>
-            )}
-            <SidebarInset className={cn("flex flex-col flex-1", isLandingPage && "md:ml-0")}> {/* Basic adjustment for landing page */}
+            <Sidebar className="bg-sidebar text-sidebar-foreground data-[variant=inset]:bg-sidebar data-[collapsible=icon]:bg-sidebar">
+              <SidebarContentComponent />
+            </Sidebar>
+            <SidebarInset className="flex flex-col flex-1">
               <SiteHeader 
-                key={`site-header-${currentUserRole}-${currentUserName}-${isLandingPage}`} 
-                userName={currentUserName} 
-                userRole={currentUserRole}
-                isOnLandingPage={isLandingPage} 
+                userName={profile?.full_name} 
+                userRole={profile?.role}
               />
               <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
                 {children}

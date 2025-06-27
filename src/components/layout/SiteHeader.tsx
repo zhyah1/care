@@ -9,78 +9,38 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, Settings, User, Bell } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { useEffect, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
 
 interface SiteHeaderProps {
   userName?: string | null;
   userRole?: 'patient' | 'doctor' | 'hospital' | 'admin' | null;
-  isOnLandingPage?: boolean; // New prop
 }
 
-const PLATFORM_SETTINGS_KEY = 'healthWisePlatformSettings';
-const SESSION_STORAGE_KEY = 'currentUserSession'; 
 const DEFAULT_PLATFORM_NAME = "HealthWise AI";
 
-export default function SiteHeader({ userName, userRole, isOnLandingPage = false }: SiteHeaderProps) {
+export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const [platformName, setPlatformName] = useState(DEFAULT_PLATFORM_NAME);
-
-  useEffect(() => {
-    const updatePlatformName = () => {
-      try {
-        const storedSettings = localStorage.getItem(PLATFORM_SETTINGS_KEY);
-        if (storedSettings) {
-          const settings = JSON.parse(storedSettings);
-          setPlatformName(settings.platformName || DEFAULT_PLATFORM_NAME);
-        } else {
-          setPlatformName(DEFAULT_PLATFORM_NAME);
-        }
-      } catch (error) {
-        console.error("Error reading platform name from localStorage in SiteHeader:", error);
-        setPlatformName(DEFAULT_PLATFORM_NAME);
-      }
-    };
-
-    updatePlatformName(); 
-    
-    const handleSettingsChange = (event: Event) => { 
-      updatePlatformName();
-    };
-    const handleStorageChange = (event: StorageEvent) => { 
-      if (event.key === PLATFORM_SETTINGS_KEY) {
-        updatePlatformName();
-      }
-    };
-
-    window.addEventListener('settingsChange', handleSettingsChange);
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('settingsChange', handleSettingsChange);
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
+  const platformName = DEFAULT_PLATFORM_NAME;
+  const supabase = createClient();
   
   const userDisplayName = userName || (userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) + " User" : "Guest");
   const userInitial = userDisplayName ? userDisplayName[0].toUpperCase() : "U";
 
-  const handleLogout = () => {
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      window.dispatchEvent(new CustomEvent('authChange')); 
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({ variant: "destructive", title: "Logout Error", description: error.message });
+    } else {
       toast({ title: "Signed Out", description: "You have been successfully signed out." });
-      router.push('/login'); 
-    } catch (error) {
-      console.error("Error during logout:", error);
-      toast({ variant: "destructive", title: "Logout Error", description: "Could not clear session."});
-      router.push('/login'); 
+      // The onAuthStateChange listener in layout.tsx will handle the redirect.
+      router.refresh(); 
     }
   };
   
   const roleDisplay = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : "User";
 
-  let dashboardLink = "/dashboard"; 
+  let dashboardLink = "/dashboard";
   if (userRole === 'doctor') {
     dashboardLink = '/doctor-dashboard';
   } else if (userRole === 'hospital') {
@@ -88,20 +48,14 @@ export default function SiteHeader({ userName, userRole, isOnLandingPage = false
   } else if (userRole === 'admin') {
     dashboardLink = '/admin-dashboard';
   }
-  // If on landing page, the main link should also go to landing, unless a specific dashboard is more appropriate for logged-in users.
-  // For simplicity, if logged in and on landing, clicking logo might go to dashboard.
-  // If logged out or on landing page, clicking logo goes to '/'.
-  const headerLogoLink = isOnLandingPage && !userRole ? "/" : dashboardLink;
-
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
-      {!isOnLandingPage && <SidebarTrigger className="md:hidden" />} {/* Conditionally render SidebarTrigger */}
-      <Link href={headerLogoLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
+      <SidebarTrigger className="md:hidden" />
+      <Link href={dashboardLink} className="text-2xl font-bold text-primary hover:text-primary/90 transition-colors">
         {platformName}
       </Link>
       <div className="relative ml-auto flex-1 md:grow-0">
-        {/* Search or other header elements can go here */}
       </div>
       <Button variant="ghost" size="icon" className="rounded-full">
         <Bell className="h-5 w-5" />
