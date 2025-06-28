@@ -45,10 +45,24 @@ export default function RootLayout({
   const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createClient();
-
+  
   const handleAuthStateChange = useCallback(async () => {
     setIsLoading(true);
+
+    // Guard clause to prevent crash if Supabase is not configured
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      console.error("Supabase credentials are not set in .env.local. Authentication features will be disabled.");
+      setIsLoading(false);
+      setCurrentUser(null);
+      setProfile(null);
+       const isProtectedRoute = !['/login', '/'].includes(pathname);
+      if (isProtectedRoute) {
+        router.replace('/login');
+      }
+      return;
+    }
+    
+    const supabase = createClient();
     const { data: { session } } = await supabase.auth.getSession();
     const user = session?.user ?? null;
 
@@ -92,10 +106,17 @@ export default function RootLayout({
       }
     }
     setIsLoading(false);
-  }, [supabase, pathname, router, currentUser?.id, profile]);
+  }, [pathname, router, currentUser?.id, profile]);
 
 
   useEffect(() => {
+    // This guard is necessary for the initial client-side check.
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        handleAuthStateChange(); // This will hit the guard clause and set state correctly
+        return;
+    }
+
+    const supabase = createClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       handleAuthStateChange();
     });
@@ -106,7 +127,7 @@ export default function RootLayout({
     return () => {
       subscription?.unsubscribe();
     };
-  }, [handleAuthStateChange, supabase]);
+  }, [handleAuthStateChange]);
 
 
   if (isLoading) {

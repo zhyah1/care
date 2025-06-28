@@ -6,13 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogIn, UserPlus } from 'lucide-react';
+import { LogIn, UserPlus, AlertTriangle } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from '@/lib/supabase/client';
 
 type UserRole = 'patient' | 'doctor';
+
+function isSupabaseConfigured() {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,8 +30,7 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('patient');
   const [isLoading, setIsLoading] = useState(false);
-
-  const supabase = createClient();
+  const supabaseConfigured = isSupabaseConfigured();
 
   useEffect(() => {
     if (searchParams.get('view') === 'signup') {
@@ -36,16 +39,32 @@ export default function LoginPage() {
       setView('signIn');
     }
   }, [searchParams]);
+  
+  const handleAuthAction = (action: 'signIn' | 'signUp') => {
+      if (!supabaseConfigured) {
+      toast({
+        variant: 'destructive',
+        title: 'Supabase Not Configured',
+        description: 'Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your .env.local file.',
+      });
+      setIsLoading(false);
+      return false;
+    }
+    return true;
+  }
 
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+    if (!handleAuthAction('signUp')) return;
+
     if (password !== confirmPassword) {
       toast({ variant: 'destructive', title: 'Error', description: 'Passwords do not match.' });
       setIsLoading(false);
       return;
     }
 
+    const supabase = createClient();
     // IMPORTANT: This client-side call only handles the auth sign-up.
     // For the user's full_name and role to be saved, you MUST set up a database trigger
     // on your Supabase backend. This trigger should run on new user creation (`auth.users`)
@@ -78,6 +97,9 @@ export default function LoginPage() {
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+    if (!handleAuthAction('signIn')) return;
+    
+    const supabase = createClient();
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -88,7 +110,6 @@ export default function LoginPage() {
     } else {
       toast({ title: 'Signed In', description: 'Welcome back!' });
       // The onAuthStateChange listener in layout.tsx will handle the redirect.
-      // We just need to refresh the page to trigger the layout's logic.
       router.refresh();
     }
     setIsLoading(false);
@@ -115,6 +136,15 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {!supabaseConfigured && (
+            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/30 rounded-md text-destructive/80 text-sm flex items-start gap-2">
+                <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0"/>
+                <div>
+                    <h3 className="font-semibold">Action Required</h3>
+                    <p>Supabase is not configured. Please add your credentials to the `.env.local` file to enable login and registration.</p>
+                </div>
+            </div>
+          )}
           {view === 'signIn' ? (
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
@@ -125,7 +155,7 @@ export default function LoginPage() {
                 <Label htmlFor="password-signin">Password</Label>
                 <Input id="password-signin" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
-              <Button type="submit" disabled={isLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
+              <Button type="submit" disabled={isLoading || !supabaseConfigured} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
                 <LogIn className="mr-2 h-5 w-5" /> {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
@@ -159,7 +189,7 @@ export default function LoginPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" disabled={isLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
+              <Button type="submit" disabled={isLoading || !supabaseConfigured} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 text-lg py-6">
                 <UserPlus className="mr-2 h-5 w-5" /> {isLoading ? 'Registering...' : 'Register'}
               </Button>
             </form>
