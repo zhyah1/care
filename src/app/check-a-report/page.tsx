@@ -1,20 +1,48 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ClipboardCheck, PlusCircle, FileText, FileSearch, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-
-// Mock data for existing reports
-const mockReports = [
-  { id: "1", name: "X-Ray - Chest", date: "2024-07-15", type: "Imaging" },
-  { id: "2", name: "Blood Test Panel - CBC", date: "2024-07-01", type: "Lab Results" },
-  { id: "3", name: "Ultrasound - Abdomen", date: "2024-06-20", type: "Imaging" },
-  { id: "4", name: "MRI - Brain", date: "2024-05-10", type: "Imaging" },
-];
+import { getMedicalReports } from '@/lib/supabase/queries';
+import { createClient } from '@/lib/supabase/client';
+import type { MedicalReport } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CheckAReportPage() {
+  const [reports, setReports] = useState<MedicalReport[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (user) {
+        try {
+          const userReports = await getMedicalReports(user.id);
+          setReports(userReports);
+        } catch (error) {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not fetch your medical reports.",
+          });
+        }
+      }
+      setIsLoading(false);
+    };
+
+    fetchReports();
+  }, [toast]);
+  
+  if (isLoading) {
+     return <p>Loading reports...</p>
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -43,14 +71,14 @@ export default function CheckAReportPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {mockReports.length > 0 ? (
+          {reports.length > 0 ? (
             <ul className="space-y-3">
-              {mockReports.map((report) => (
+              {reports.map((report) => (
                 <li key={report.id} className="p-4 border rounded-md bg-card hover:shadow-md transition-shadow">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-primary">{report.name}</h3>
-                      <p className="text-sm text-muted-foreground">Date: {report.date} | Type: {report.type}</p>
+                      <p className="text-sm text-muted-foreground">Date: {report.date || 'N/A'} | Type: {report.type || 'N/A'}</p>
                     </div>
                     <div className="flex gap-2 mt-2 sm:mt-0">
                       <Button variant="outline" size="sm">

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,38 +10,40 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ClipboardPlus, PlusCircle, Search, MoreHorizontal, Edit3, FileX2, Repeat2 } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
+import { getPrescriptionsForDoctor } from '@/lib/supabase/queries';
+import { createClient } from '@/lib/supabase/client';
+import type { Prescription } from '@/lib/types';
 
 type PrescriptionStatus = 'Active' | 'Expired' | 'Cancelled' | 'Refill Requested';
-interface Prescription {
-  id: string;
-  patientName: string;
-  patientId: string;
-  medication: string;
-  dosage: string;
-  frequency: string;
-  dateIssued: string; // YYYY-MM-DD
-  status: PrescriptionStatus;
-  doctorNotes?: string;
-}
-
-const mockPrescriptions: Prescription[] = [
-  { id: 'rx-001', patientName: 'Alice Wonderland', patientId: 'patient-001', medication: 'Sumatriptan', dosage: '50mg', frequency: 'As needed for migraine', dateIssued: '2024-07-15', status: 'Active', doctorNotes: 'Max 2 doses per 24h.' },
-  { id: 'rx-002', patientName: 'Robert Smith', patientId: 'patient-002', medication: 'Lisinopril', dosage: '20mg', frequency: 'Once daily', dateIssued: '2024-06-20', status: 'Active' },
-  { id: 'rx-003', patientName: 'Robert Smith', patientId: 'patient-002', medication: 'Metformin', dosage: '1000mg', frequency: 'Twice daily', dateIssued: '2024-06-20', status: 'Refill Requested' },
-  { id: 'rx-004', patientName: 'Charlie Brown', patientId: 'patient-003', medication: 'Amoxicillin', dosage: '250mg', frequency: 'Three times daily for 7 days', dateIssued: '2024-05-10', status: 'Expired' },
-  { id: 'rx-005', patientName: 'Alice Wonderland', patientId: 'patient-001', medication: 'Loratadine', dosage: '10mg', frequency: 'Once daily', dateIssued: '2024-04-02', status: 'Active' },
-  { id: 'rx-006', patientName: 'Diana Prince', patientId: 'patient-004', medication: 'Atorvastatin', dosage: '20mg', frequency: 'Once daily', dateIssued: '2024-07-01', status: 'Cancelled', doctorNotes: 'Patient reported side effects.' },
-];
 
 export default function PrescriptionsPage() {
-  const [prescriptions, setPrescriptions] = useState<Prescription[]>(mockPrescriptions);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchPrescriptions = async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (user) {
+        try {
+          const doctorPrescriptions = await getPrescriptionsForDoctor(user.id);
+          setPrescriptions(doctorPrescriptions);
+        } catch (error) {
+           toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch prescriptions.' });
+        }
+      }
+      setIsLoading(false);
+    }
+    fetchPrescriptions();
+  }, [toast]);
 
   const filteredPrescriptions = useMemo(() => {
     if (!searchTerm) return prescriptions;
     return prescriptions.filter(rx =>
-      rx.patientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rx.profiles?.full_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       rx.medication.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [prescriptions, searchTerm]);
@@ -52,21 +54,24 @@ export default function PrescriptionsPage() {
       description: `Action "${actionName}" triggered for prescription ID ${prescriptionId}. (Placeholder)`,
     });
     // In a real app, you would update state or call an API here.
-    // For 'Refill Approved', you might change status to 'Active'.
     if (actionName === 'Approve Refill') {
-        setPrescriptions(prev => prev.map(p => p.id === prescriptionId && p.status === 'Refill Requested' ? {...p, status: 'Active'} : p));
+        // setPrescriptions(prev => prev.map(p => p.id === prescriptionId && p.status === 'Refill Requested' ? {...p, status: 'Active'} : p));
     }
   };
   
-  const getStatusBadgeVariant = (status: PrescriptionStatus): "default" | "secondary" | "outline" | "destructive" => {
+  const getStatusBadgeVariant = (status?: string): "default" | "secondary" | "outline" | "destructive" => {
     switch (status) {
-      case 'Active': return 'default'; // Primary color for active
-      case 'Refill Requested': return 'secondary'; // Using secondary for emphasis
+      case 'Active': return 'default';
+      case 'Refill Requested': return 'secondary';
       case 'Expired': return 'outline';
       case 'Cancelled': return 'destructive';
       default: return 'outline';
     }
   };
+
+  if (isLoading) {
+      return <div>Loading prescriptions...</div>
+  }
 
   return (
     <div className="space-y-6">
@@ -113,11 +118,11 @@ export default function PrescriptionsPage() {
               <TableBody>
                 {filteredPrescriptions.length > 0 ? filteredPrescriptions.map((rx) => (
                   <TableRow key={rx.id}>
-                    <TableCell className="font-medium">{rx.patientName}</TableCell>
+                    <TableCell className="font-medium">{rx.profiles?.full_name || 'N/A'}</TableCell>
                     <TableCell>{rx.medication}</TableCell>
                     <TableCell>{rx.dosage}</TableCell>
                     <TableCell>{rx.frequency}</TableCell>
-                    <TableCell>{rx.dateIssued}</TableCell>
+                    <TableCell>{rx.date_issued}</TableCell>
                     <TableCell>
                       <Badge variant={getStatusBadgeVariant(rx.status)}>{rx.status}</Badge>
                     </TableCell>
@@ -131,18 +136,18 @@ export default function PrescriptionsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem onClick={() => handleAction('Edit Prescription', rx.id)}>
+                          <DropdownMenuItem onClick={() => handleAction('Edit Prescription', String(rx.id))}>
                             <Edit3 className="mr-2 h-4 w-4" />
                             Edit Details
                           </DropdownMenuItem>
                           {rx.status === 'Refill Requested' && (
-                            <DropdownMenuItem onClick={() => handleAction('Approve Refill', rx.id)}>
+                            <DropdownMenuItem onClick={() => handleAction('Approve Refill', String(rx.id))}>
                               <Repeat2 className="mr-2 h-4 w-4" />
                               Approve Refill
                             </DropdownMenuItem>
                           )}
                           {rx.status === 'Active' && (
-                            <DropdownMenuItem onClick={() => handleAction('Request Refill', rx.id)}>
+                            <DropdownMenuItem onClick={() => handleAction('Request Refill', String(rx.id))}>
                               <Repeat2 className="mr-2 h-4 w-4" />
                               Request Refill (Patient)
                             </DropdownMenuItem>
@@ -150,14 +155,14 @@ export default function PrescriptionsPage() {
                            {rx.status !== 'Cancelled' && rx.status !== 'Expired' && (
                             <DropdownMenuItem 
                                 className="text-destructive hover:!text-destructive-foreground hover:!bg-destructive/90"
-                                onClick={() => handleAction('Cancel Prescription', rx.id)}
+                                onClick={() => handleAction('Cancel Prescription', String(rx.id))}
                             >
                                 <FileX2 className="mr-2 h-4 w-4" />
                                 Cancel Prescription
                             </DropdownMenuItem>
                            )}
                           <DropdownMenuSeparator />
-                           <DropdownMenuItem onClick={() => handleAction('View Full History', rx.id)}>
+                           <DropdownMenuItem onClick={() => handleAction('View Full History', String(rx.id))}>
                                 View Full History
                            </DropdownMenuItem>
                         </DropdownMenuContent>
