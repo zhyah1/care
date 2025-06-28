@@ -23,7 +23,7 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
   const { toast } = useToast();
   const platformName = DEFAULT_PLATFORM_NAME;
   const supabase = createClient();
-  
+
   const userDisplayName = userName || (userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) + " User" : "Guest");
   const userInitial = userDisplayName ? userDisplayName[0].toUpperCase() : "U";
 
@@ -34,10 +34,10 @@ export default function SiteHeader({ userName, userRole }: SiteHeaderProps) {
     } else {
       toast({ title: "Signed Out", description: "You have been successfully signed out." });
       // The onAuthStateChange listener in layout.tsx will handle the redirect.
-      router.refresh(); 
+      router.refresh();
     }
   };
-  
+
   const roleDisplay = userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : "User";
 
   let dashboardLink = "/dashboard";

@@ -46,8 +46,8 @@ export default function LoginPage() {
       return;
     }
 
-    // The user's profile is created by a trigger in the Supabase backend.
     // This client-side call only handles the auth sign-up and passes metadata.
+    // A trigger on the Supabase backend should create the user's profile.
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -63,7 +63,7 @@ export default function LoginPage() {
       toast({ variant: 'destructive', title: 'Sign-up failed', description: error.message });
     } else {
       toast({ title: 'Success!', description: 'Please check your email for a confirmation link.' });
-      setView('signIn'); 
+      setView('signIn');
       setEmail('');
       setPassword('');
       setConfirmPassword('');
@@ -86,7 +86,7 @@ export default function LoginPage() {
       toast({ title: 'Signed In', description: 'Welcome back!' });
       // The onAuthStateChange listener in layout.tsx will handle the redirect.
       // We just need to refresh the page to trigger the layout's logic.
-      router.refresh(); 
+      router.refresh();
     }
     setIsLoading(false);
   };

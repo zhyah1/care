@@ -48,14 +48,15 @@ export default function RootLayout({
   const supabase = createClient();
 
   const handleAuthStateChange = useCallback(async () => {
+    setIsLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     const user = session?.user ?? null;
-    
-    if (user && user.id === currentUser?.id) {
-       setIsLoading(false);
-       return;
+
+    if (user?.id === currentUser?.id && profile) {
+        setIsLoading(false);
+        return;
     }
-    
+
     setCurrentUser(user);
 
     if (user) {
@@ -64,21 +65,22 @@ export default function RootLayout({
         .select('full_name, role')
         .eq('id', user.id)
         .single();
-      
+
       if (error) {
         console.error('Error fetching profile:', error.message);
         setProfile(null);
+        // If profile fetch fails, treat as logged out to be safe
+        await supabase.auth.signOut();
+        router.replace('/login');
       } else {
         setProfile(data as Profile);
         const userRole = (data as Profile)?.role;
         // Redirect if on a public page after login
         if (pathname === '/login' || pathname === '/') {
           let redirectPath = '/dashboard'; // Default for patient
-          switch (userRole) {
-            case 'doctor': redirectPath = '/doctor-dashboard'; break;
-            case 'hospital': redirectPath = '/hospital-dashboard'; break;
-            case 'admin': redirectPath = '/admin-dashboard'; break;
-          }
+          if (userRole === 'doctor') redirectPath = '/doctor-dashboard';
+          if (userRole === 'hospital') redirectPath = '/hospital-dashboard';
+          if (userRole === 'admin') redirectPath = '/admin-dashboard';
           router.replace(redirectPath);
         }
       }
@@ -90,12 +92,11 @@ export default function RootLayout({
       }
     }
     setIsLoading(false);
-  }, [supabase, pathname, router, currentUser?.id]);
+  }, [supabase, pathname, router, currentUser?.id, profile]);
 
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setIsLoading(true);
       handleAuthStateChange();
     });
 
@@ -128,9 +129,9 @@ export default function RootLayout({
       </html>
     );
   }
-  
+
   const isPublicPage = ['/', '/login'].includes(pathname);
-  
+
   if (!currentUser || isPublicPage) {
     return (
       <html lang="en" suppressHydrationWarning>
@@ -154,7 +155,7 @@ export default function RootLayout({
       SidebarContentComponent = SiteSidebarContent;
       break;
   }
-  
+
   const pageTitle = `${DEFAULT_PLATFORM_NAME} - ${userRole ? (userRole.charAt(0).toUpperCase() + userRole.slice(1)) : 'Portal'}`;
 
   return (
@@ -167,8 +168,8 @@ export default function RootLayout({
               <SidebarContentComponent />
             </Sidebar>
             <SidebarInset className="flex flex-col flex-1">
-              <SiteHeader 
-                userName={profile?.full_name} 
+              <SiteHeader
+                userName={profile?.full_name}
                 userRole={profile?.role}
               />
               <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">

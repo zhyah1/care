@@ -58,7 +58,7 @@ export default function SiteSidebarContent() {
   return (
     <>
       <SidebarHeader className="p-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/dashboard" className="flex items-center gap-2">
           <HeartPulse className="h-8 w-8 text-primary" />
           <h1 className="text-xl font-semibold text-sidebar-foreground">HealthWise AI</h1>
         </Link>
