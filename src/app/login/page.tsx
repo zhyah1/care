@@ -46,8 +46,11 @@ export default function LoginPage() {
       return;
     }
 
-    // This client-side call only handles the auth sign-up and passes metadata.
-    // A trigger on the Supabase backend should create the user's profile.
+    // IMPORTANT: This client-side call only handles the auth sign-up.
+    // For the user's full_name and role to be saved, you MUST set up a database trigger
+    // on your Supabase backend. This trigger should run on new user creation (`auth.users`)
+    // and insert a new row into your `public.profiles` table using the user's ID and the
+    // metadata (full_name, role) passed in `options.data`.
     const { error } = await supabase.auth.signUp({
       email,
       password,
