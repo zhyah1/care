@@ -11,7 +11,7 @@ import HospitalSidebarContent from '@/components/layout/HospitalSidebarContent';
 import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { User } from '@supabase/supabase-js';
@@ -45,95 +45,90 @@ export default function RootLayout({
   const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
-  
-  const handleAuthStateChange = useCallback(async () => {
-    setIsLoading(true);
 
-    // Guard clause to prevent crash if Supabase is not configured
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      console.error("Supabase credentials are not set in .env.local. Authentication features will be disabled.");
-      setIsLoading(false);
-      setCurrentUser(null);
-      setProfile(null);
-       const isProtectedRoute = !['/login', '/'].includes(pathname);
-      if (isProtectedRoute) {
-        router.replace('/login');
-      }
-      return;
-    }
-    
+  // This effect runs once on mount to check the initial session and set up a listener.
+  useEffect(() => {
     const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
-    const user = session?.user ?? null;
 
-    if (user?.id === currentUser?.id && profile) {
-        setIsLoading(false);
-        return;
-    }
-
-    setCurrentUser(user);
-
-    if (user) {
+    // Function to fetch profile data
+    const fetchProfile = async (user: User) => {
       const { data, error } = await supabase
         .from('profiles')
         .select('full_name, role')
         .eq('id', user.id)
         .single();
-
+      
       if (error) {
         console.error('Error fetching profile:', error.message);
-        setProfile(null);
-        // If profile fetch fails, treat as logged out to be safe
+        // This can happen if the trigger to create a profile hasn't run yet.
+        // Sign out to prevent an inconsistent state.
         await supabase.auth.signOut();
-        router.replace('/login');
-      } else {
-        setProfile(data as Profile);
-        const userRole = (data as Profile)?.role;
-        // Redirect if on a public page after login
-        if (pathname === '/login' || pathname === '/') {
-          let redirectPath = '/dashboard'; // Default for patient
-          if (userRole === 'doctor') redirectPath = '/doctor-dashboard';
-          if (userRole === 'hospital') redirectPath = '/hospital-dashboard';
-          if (userRole === 'admin') redirectPath = '/admin-dashboard';
-          router.replace(redirectPath);
+        return null;
+      }
+      return data as Profile;
+    };
+
+    // Check initial session
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      const user = session?.user ?? null;
+      if (user) {
+        const profileData = await fetchProfile(user);
+        if (profileData) {
+          setCurrentUser(user);
+          setProfile(profileData);
         }
       }
-    } else {
-      setProfile(null);
-      const isProtectedRoute = !['/login', '/'].includes(pathname);
-      if (isProtectedRoute) {
-        router.replace('/login');
-      }
-    }
-    setIsLoading(false);
-  }, [pathname, router, currentUser?.id, profile]);
-
-
-  useEffect(() => {
-    // This guard is necessary for the initial client-side check.
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-        handleAuthStateChange(); // This will hit the guard clause and set state correctly
-        return;
-    }
-
-    const supabase = createClient();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      handleAuthStateChange();
+      setIsLoading(false);
     });
 
-    // Initial check
-    handleAuthStateChange();
+    // Set up auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      const user = session?.user ?? null;
+      if (user) {
+         const profileData = await fetchProfile(user);
+         if (profileData) {
+           setCurrentUser(user);
+           setProfile(profileData);
+         }
+      } else {
+        setCurrentUser(null);
+        setProfile(null);
+      }
+    });
 
     return () => {
       subscription?.unsubscribe();
     };
-  }, [handleAuthStateChange]);
+  }, []);
 
+  // This effect handles redirects based on authentication status
+  useEffect(() => {
+    if (isLoading) {
+      return; // Don't do anything while we're still loading the initial session
+    }
+    
+    const isLoggedIn = !!currentUser;
+    const isPublicPage = ['/', '/login'].includes(pathname);
+    const userRole = profile?.role;
+
+    if (isLoggedIn && isPublicPage) {
+      let redirectPath = '/dashboard'; // Default for patient
+      if (userRole === 'doctor') redirectPath = '/doctor-dashboard';
+      if (userRole === 'hospital') redirectPath = '/hospital-dashboard';
+      if (userRole === 'admin') redirectPath = '/admin-dashboard';
+      router.replace(redirectPath);
+    } else if (!isLoggedIn && !isPublicPage) {
+      router.replace('/login');
+    }
+
+  }, [currentUser, profile, isLoading, pathname, router]);
 
   if (isLoading) {
     return (
       <html lang="en" suppressHydrationWarning>
-        <head><title>{`${DEFAULT_PLATFORM_NAME} - Loading...`}</title></head>
+        <head>
+            <title>{`${DEFAULT_PLATFORM_NAME} - Loading...`}</title>
+        </head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <div className="flex flex-col items-center justify-center min-h-screen p-4 space-y-4">
              <div className="flex items-center gap-2 text-2xl font-semibold text-primary">
@@ -153,16 +148,29 @@ export default function RootLayout({
 
   const isPublicPage = ['/', '/login'].includes(pathname);
 
-  if (!currentUser || isPublicPage) {
+  // If not loading and on a public page, render children without the main layout
+  if (!isLoading && isPublicPage) {
+    // We also need to check if a user is somehow on a public page while logged in. The redirect effect will handle it, but we can prevent a flash of content.
+    if (currentUser) {
+        return null; // or the loading component again
+    }
     return (
       <html lang="en" suppressHydrationWarning>
-        <head><title>{`${DEFAULT_PLATFORM_NAME} - Welcome`}</title></head>
+        <head>
+            <title>{`${DEFAULT_PLATFORM_NAME} - Welcome`}</title>
+        </head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
           {children}
         </body>
       </html>
     );
+  }
+  
+  // If not loading and not on a public page, but not logged in, the redirect effect will handle it.
+  // We can return null to avoid rendering anything before the redirect happens.
+  if (!isLoading && !currentUser && !isPublicPage) {
+      return null;
   }
 
   let SidebarContentComponent;
@@ -181,7 +189,9 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><title>{pageTitle}</title></head>
+      <head>
+          <title>{pageTitle}</title>
+      </head>
       <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans")}>
         <SidebarProvider>
           <div className="flex min-h-screen w-full bg-background">
