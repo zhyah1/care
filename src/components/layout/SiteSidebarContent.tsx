@@ -7,7 +7,7 @@ import { SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, Sidebar
 import { Button } from '@/components/ui/button';
 import { 
   LayoutDashboard, UserCircle, Settings, LogOut, HeartPulse,
-  Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot 
+  Stethoscope, MonitorPlay, Thermometer, Leaf, ClipboardCheck, Brain, Dumbbell, Bot, Database
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +27,10 @@ const featureNavItems = [
   { href: '/report-analysis', label: 'Report Analysis', icon: Brain },
   { href: '/fitness-insights', label: 'Fitness Insights', icon: Dumbbell },
   { href: '/ai-check', label: 'AI Check', icon: Bot },
+];
+
+const developerNavItems = [
+  { href: '/db-test', label: 'DB Test', icon: Database },
 ];
 
 export default function SiteSidebarContent() {
@@ -67,7 +71,11 @@ export default function SiteSidebarContent() {
       <SidebarMenu className="flex-1 p-4 space-y-1">
         {renderNavItems(mainNavItems)}
         <SidebarSeparator className="my-2" />
+        <p className="px-2 text-xs font-semibold text-sidebar-foreground/70">Features</p>
         {renderNavItems(featureNavItems)}
+        <SidebarSeparator className="my-2" />
+        <p className="px-2 text-xs font-semibold text-sidebar-foreground/70">Developer</p>
+        {renderNavItems(developerNavItems)}
       </SidebarMenu>
       <SidebarSeparator />
       <SidebarFooter className="p-4 space-y-2">
