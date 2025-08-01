@@ -11,7 +11,7 @@ import HospitalSidebarContent from '@/components/layout/HospitalSidebarContent';
 import AdminSidebarContent from '@/components/layout/AdminSidebarContent';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { User } from '@supabase/supabase-js';
@@ -35,6 +35,14 @@ interface Profile {
   role: UserRole;
 }
 
+// Function to check if Supabase environment variables are configured
+function isSupabaseConfigured() {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -45,61 +53,49 @@ export default function RootLayout({
   const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
+  const supabase = createClient();
 
-  // This effect runs once on mount to check the initial session and set up a listener.
-  useEffect(() => {
-    const supabase = createClient();
+  const handleAuthStateChange = useCallback(async (event: string, session: any) => {
+    const user = session?.user ?? null;
+    setCurrentUser(user);
 
-    // Function to fetch profile data
-    const fetchProfile = async (user: User) => {
+    if (user) {
+      // Fetch profile when user is logged in
       const { data, error } = await supabase
         .from('profiles')
         .select('full_name, role')
         .eq('id', user.id)
-        .single();
-      
+        .maybeSingle(); // Use maybeSingle() to prevent error if profile doesn't exist yet
+
       if (error) {
         console.error('Error fetching profile:', error.message);
-        // This can happen if the trigger to create a profile hasn't run yet.
-        // Sign out to prevent an inconsistent state.
-        await supabase.auth.signOut();
-        return null;
-      }
-      return data as Profile;
-    };
-
-    // Check initial session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      const user = session?.user ?? null;
-      if (user) {
-        const profileData = await fetchProfile(user);
-        if (profileData) {
-          setCurrentUser(user);
-          setProfile(profileData);
-        }
-      }
-      setIsLoading(false);
-    });
-
-    // Set up auth state change listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      const user = session?.user ?? null;
-      if (user) {
-         const profileData = await fetchProfile(user);
-         if (profileData) {
-           setCurrentUser(user);
-           setProfile(profileData);
-         }
-      } else {
-        setCurrentUser(null);
         setProfile(null);
+        // If profile fetch fails, treat as logged out to be safe
+        await supabase.auth.signOut();
+      } else {
+        setProfile(data as Profile);
       }
+    } else {
+      setProfile(null);
+    }
+    
+    // Set loading to false after the first auth event is handled.
+    if(isLoading) setIsLoading(false);
+  }, [supabase, router, isLoading]);
+
+  // This effect runs once on mount to check the initial session and set up a listener.
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      handleAuthStateChange('INITIAL_SESSION', session);
     });
 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(handleAuthStateChange);
+    
     return () => {
       subscription?.unsubscribe();
     };
-  }, []);
+  }, [supabase, handleAuthStateChange]);
+
 
   // This effect handles redirects based on authentication status
   useEffect(() => {
@@ -122,12 +118,14 @@ export default function RootLayout({
     }
 
   }, [currentUser, profile, isLoading, pathname, router]);
+  
+  const supabaseConfigured = isSupabaseConfigured();
 
-  if (isLoading) {
+  if (isLoading || (supabaseConfigured && !currentUser && !['/', '/login'].includes(pathname))) {
     return (
       <html lang="en" suppressHydrationWarning>
         <head>
-            <title>{`${DEFAULT_PLATFORM_NAME} - Loading...`}</title>
+          <title>{`${DEFAULT_PLATFORM_NAME} - Loading...`}</title>
         </head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <div className="flex flex-col items-center justify-center min-h-screen p-4 space-y-4">
@@ -148,16 +146,14 @@ export default function RootLayout({
 
   const isPublicPage = ['/', '/login'].includes(pathname);
 
-  // If not loading and on a public page, render children without the main layout
-  if (!isLoading && isPublicPage) {
-    // We also need to check if a user is somehow on a public page while logged in. The redirect effect will handle it, but we can prevent a flash of content.
+  if (isPublicPage) {
     if (currentUser) {
-        return null; // or the loading component again
+        return null; 
     }
     return (
       <html lang="en" suppressHydrationWarning>
         <head>
-            <title>{`${DEFAULT_PLATFORM_NAME} - Welcome`}</title>
+          <title>{`${DEFAULT_PLATFORM_NAME} - Welcome`}</title>
         </head>
         <body className={cn(geistSans.variable, geistMono.variable, "antialiased font-sans bg-background text-foreground")}>
           <Toaster />
@@ -167,9 +163,7 @@ export default function RootLayout({
     );
   }
   
-  // If not loading and not on a public page, but not logged in, the redirect effect will handle it.
-  // We can return null to avoid rendering anything before the redirect happens.
-  if (!isLoading && !currentUser && !isPublicPage) {
+  if (!currentUser) {
       return null;
   }
 
