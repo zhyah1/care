@@ -1,7 +1,7 @@
 
 'use server';
 
-import { createClient } from './client';
+import { createClient } from './server'; // Changed import to server client
 import type { Allergy, Condition, Medication, Vaccination, MedicalReport, Appointment, Prescription, PatientProfile } from '../types';
 
 const supabase = createClient();
@@ -12,7 +12,7 @@ export async function getProfile(userId: string) {
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
+        .maybeSingle(); // Use maybeSingle to prevent error if profile doesn't exist yet
 
     if (error) {
         console.error('Error fetching profile:', error.message);
@@ -121,7 +121,7 @@ export async function getPrescriptionsForDoctor(doctorId: string): Promise<Presc
         .from('prescriptions')
         .select(`
             *,
-            patient:patient_id ( full_name )
+            patient:profiles!prescriptions_patient_id_fkey ( full_name )
         `)
         .eq('doctor_id', doctorId)
         .order('date_issued', { ascending: false });
@@ -133,7 +133,7 @@ export async function getPrescriptionsForDoctor(doctorId: string): Promise<Presc
     
     return (data || []).map(rx => ({
         ...rx,
-        patientName: (rx.patient as any)?.full_name || 'Unknown Patient'
+        profiles: rx.patient 
     }));
 }
 
