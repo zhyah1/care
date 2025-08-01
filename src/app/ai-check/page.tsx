@@ -31,22 +31,22 @@ export default function AiCheckPage() {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 gap-6 mb-8">
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-left">
+              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-center">
                 <Heart className="h-8 w-8 text-destructive" />
                 <span className="font-semibold">Heart Rate Variability (HRV) Check</span>
                 <span className="text-xs text-muted-foreground">Upload data for a quick HRV assessment (simulated).</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-left">
+              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-center">
                 <Brain className="h-8 w-8 text-blue-500" />
                 <span className="font-semibold">Cognitive Function Check</span>
                 <span className="text-xs text-muted-foreground">Take a short AI-guided cognitive test (simulated).</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-left">
+              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-center">
                 <ShieldCheck className="h-8 w-8 text-green-500" />
                 <span className="font-semibold">Risk Factor Assessment</span>
                 <span className="text-xs text-muted-foreground">Answer questions for a basic health risk profile (simulated).</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-left">
+              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 text-center">
                 <HelpCircle className="h-8 w-8 text-yellow-500" />
                 <span className="font-semibold">General Health Q&A</span>
                 <span className="text-xs text-muted-foreground">Ask general health questions to our AI.</span>
